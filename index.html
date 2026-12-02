@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>Standar Peta Navigasi Laut — Modul Pengajaran Interaktif (S-4, S-23, S-52, S-57, S-65, S-100)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Briefing Style Core Tokens */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data & Semantic */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+      --positive: #2b6e52;
+      --warning: #b86b00;
+      --focus: #1f4e5f;
+
+      /* ECDIS S-52 Simulator Tokens */
+      --ecdis-bezel: #1d2228;
+      --ecdis-bezel-border: #333a44;
+      --ecdis-day-bg: #ffffff;
+      --ecdis-day-depdw: #ffffff;
+      --ecdis-day-depms: #73b6e6;
+      --ecdis-day-depvs: #4a95d1;
+      --ecdis-day-land: #e2d1a7;
+      --ecdis-day-text: #17181a;
+      --ecdis-day-contour: #0e4a7b;
+      --ecdis-day-danger: #c62828;
+      --ecdis-day-tss: #b83280;
+
+      --ecdis-dusk-bg: #11161d;
+      --ecdis-dusk-depdw: #141c26;
+      --ecdis-dusk-depms: #1e3e5a;
+      --ecdis-dusk-depvs: #285275;
+      --ecdis-dusk-land: #464234;
+      --ecdis-dusk-text: #d7dee6;
+      --ecdis-dusk-contour: #5aa9e6;
+      --ecdis-dusk-danger: #ff5c5c;
+      --ecdis-dusk-tss: #d966a8;
+
+      --ecdis-night-bg: #05070a;
+      --ecdis-night-depdw: #070a0f;
+      --ecdis-night-depms: #0d1d2c;
+      --ecdis-night-depvs: #152b3f;
+      --ecdis-night-land: #222018;
+      --ecdis-night-text: #9fa8b2;
+      --ecdis-night-contour: #36729e;
+      --ecdis-night-danger: #c93b3b;
+      --ecdis-night-tss: #9e3d75;
+
+      /* Map Ocean */
+      --map-ocean: #dce8ee;
+      --map-land: #ede8dc;
+      --map-border: #8c969e;
+
+      /* Typography */
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      --display-size: clamp(2.25rem, 1.4rem + 3.2vw, 3.75rem);
+      --headline-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.35rem);
+      --subhead-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.08rem);
+      --label-size: 0.75rem;
+
+      /* Spacing */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 3.5rem;
+
+      /* Radii & Effects */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --badge-radius: 2px;
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: var(--space-lg) var(--space-lg) var(--space-2xl);
+    }
+    .container * { min-width: 0; }
+
+    /* Dossier Header & Section Bars */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--badge-radius);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    h1.hero-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      margin: 0 0 var(--space-sm) 0;
+      max-width: 22ch;
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--secondary);
+      line-height: 1.4;
+      margin: 0 0 var(--space-lg) 0;
+      max-width: 65ch;
+    }
+
+    h2.section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .section-deck {
+      font-weight: 500;
+      color: var(--secondary);
+      margin: 0 0 var(--space-lg) 0;
+      max-width: 68ch;
+    }
+
+    /* Key Figures Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-xl);
+    }
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .figure-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .figure-value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 2rem;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--on-surface);
+    }
+    .figure-sub {
+      font-size: 0.84rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    /* Navigation & Progress Strip */
+    .course-nav {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      border-bottom: var(--card-border);
+      padding: var(--space-md);
+      margin-bottom: var(--space-2xl);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: center;
+    }
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .nav-jump {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 44px;
+      padding: 0.4rem 0.75rem;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-jump:hover {
+      background: var(--surface-container-high);
+    }
+    .nav-jump .idx {
+      font-family: var(--font-label);
+      color: var(--secondary);
+      font-size: 0.75rem;
+    }
+    .progress-readout {
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.3rem;
+    }
+    .progress-track {
+      width: 180px;
+      height: 6px;
+      background: var(--outline-variant);
+      border-radius: var(--badge-radius);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--secondary);
+      width: 0%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Sections */
+    .module-section {
+      margin-bottom: var(--space-2xl);
+      padding-top: var(--space-md);
+    }
+
+    /* Slide & Narrative Deck Layout */
+    .slide-deck-grid {
+      display: grid;
+      grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+      margin-bottom: var(--space-xl);
+    }
+    .slide-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .slide-btn {
+      width: 100%;
+      min-height: 44px;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 0.6rem;
+      align-items: center;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .slide-btn:hover {
+      background: var(--surface-container);
+    }
+    .slide-btn.active {
+      background: var(--surface-container-low);
+      box-shadow: inset 4px 0 0 var(--primary-container), 0 0 0 1px var(--outline);
+    }
+    .slide-num {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--secondary);
+      background: var(--surface-container);
+      padding: 0.15rem 0.4rem;
+      border-radius: var(--badge-radius);
+    }
+    .slide-btn-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      line-height: 1.3;
+    }
+    .slide-dur {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+    }
+    .slide-btn.done .slide-num {
+      background: var(--positive);
+      color: var(--on-error);
+    }
+
+    .slide-viewer {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .slide-viewer-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .slide-viewer-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.45rem;
+      line-height: 1.2;
+      margin: 0.25rem 0 0 0;
+    }
+    .slide-points {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .slide-point-item {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: 0.65rem 0.8rem;
+      font-size: 0.9rem;
+    }
+    .slide-point-item strong {
+      display: block;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--secondary);
+      margin-bottom: 0.2rem;
+    }
+    .narration-box {
+      background: var(--surface-container);
+      border-left: 3px solid var(--secondary);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+      margin-bottom: var(--space-md);
+    }
+    .narration-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      font-weight: 600;
+      margin-bottom: var(--space-xs);
+    }
+    .narration-text {
+      margin: 0;
+      max-width: 65ch;
+      font-size: 0.96rem;
+      color: var(--on-surface);
+    }
+    .transition-line {
+      font-size: 0.88rem;
+      color: var(--tertiary);
+      background: var(--background);
+      border: 1px dashed var(--outline-variant);
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--rounded);
+      margin-bottom: var(--space-md);
+    }
+    .slide-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons & Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 44px;
+      padding: 0.5rem 1rem;
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--secondary);
+    }
+    .btn-secondary {
+      background: var(--surface-container-low);
+      border-color: var(--outline-variant);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container-high);
+    }
+    .btn-secondary.active-toggle {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+    .btn-gold {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--outline);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Interactive Lab Panels */
+    .lab-card {
+      background: var(--surface-container-low);
+      border: 1.5px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-xl);
+    }
+    .lab-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .lab-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.35rem;
+      margin: 0.25rem 0 0 0;
+    }
+    .lab-grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.9fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Form Inputs */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: var(--space-md);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    select.dossier-select, input.dossier-input {
+      min-height: 44px;
+      padding: 0.5rem 2rem 0.5rem 0.75rem;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.92rem;
+    }
+    input[type="range"].dossier-range {
+      width: 100%;
+      accent-color: var(--secondary);
+      min-height: 36px;
+      cursor: pointer;
+    }
+
+    /* S-23 Leaflet Map */
+    #s23-map {
+      width: 100%;
+      height: 440px;
+      min-height: 440px;
+      background: var(--map-ocean);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+    }
+    .leaflet-container { background: var(--map-ocean); font-family: var(--font-body); }
+    .sea-badge-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: var(--space-sm);
+    }
+    .sea-chip {
+      min-height: 38px;
+      padding: 0.3rem 0.6rem;
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      font-size: 0.8rem;
+      font-family: var(--font-label);
+      cursor: pointer;
+    }
+    .sea-chip.active {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+
+    /* S-52 ECDIS Bezel Simulator */
+    .ecdis-monitor {
+      background: var(--ecdis-bezel);
+      border: 3px solid var(--ecdis-bezel-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      color: var(--ecdis-dusk-text);
+    }
+    .ecdis-statusbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--ecdis-bezel-border);
+      margin-bottom: var(--space-sm);
+    }
+    .ecdis-screen-wrap {
+      position: relative;
+      border-radius: var(--rounded);
+      overflow: hidden;
+      border: 1px solid var(--ecdis-bezel-border);
+    }
+    .ecdis-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 330px;
+    }
+    .ecdis-alert-bar {
+      margin-top: var(--space-sm);
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .ecdis-alert-safe {
+      background: var(--ecdis-dusk-depms);
+      color: var(--ecdis-dusk-text);
+    }
+    .ecdis-alert-warn {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    /* S-57 Topology & Cell Decoder */
+    .topo-svg {
+      width: 100%;
+      height: auto;
+      min-height: 250px;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      display: block;
+    }
+    .cell-breakdown {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .cell-segment {
+      flex: 1 1 130px;
+      background: var(--surface-container);
+      border-top: 3px solid var(--secondary);
+      padding: 0.65rem 0.8rem;
+      border-radius: var(--rounded);
+    }
+    .cell-code {
+      font-family: var(--font-label);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      margin-bottom: var(--space-lg);
+    }
+    table.dossier-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    table.dossier-table th {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: 0.75rem 1rem;
+      background: var(--surface-container);
+      border-bottom: var(--section-rule);
+      color: var(--on-surface);
+    }
+    table.dossier-table td {
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    table.dossier-table tr:last-child td { border-bottom: none; }
+    .mono { font-family: var(--font-label); font-variant-numeric: tabular-nums; }
+
+    /* S-100 Dynamic Depth & Timeline */
+    .s100-canvas-wrap {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .s100-svg {
+      width: 100%;
+      height: auto;
+      min-height: 290px;
+      display: block;
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+    }
+    .timeline-node {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: 3px solid var(--outline-variant);
+      padding: 0.75rem;
+      border-radius: var(--rounded);
+    }
+    .timeline-node.milestone-active {
+      border-top-color: var(--primary-container);
+      background: var(--surface-container);
+    }
+
+    /* Quiz / Exercises */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .quiz-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .quiz-opt {
+      width: 100%;
+      min-height: 44px;
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .quiz-opt:hover { background: var(--surface-container); }
+    .quiz-opt.correct { background: var(--positive); color: var(--on-error); border-color: var(--positive); }
+    .quiz-opt.wrong { background: var(--error); color: var(--on-error); border-color: var(--error); }
+
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 860px) {
+      .slide-deck-grid, .lab-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .container { padding: var(--space-md); }
+      .course-nav { grid-template-columns: 1fr; }
+      .progress-readout { align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- HEADER / OPENING DOSSIER -->
+    <header>
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill"><i data-lucide="compass" aria-hidden="true" style="width:14px;height:14px;"></i> GD3201 KARTOGRAFI</span>
+          <span class="dossier-meta">MODUL PENGAJARAN INTERAKTIF &middot; 23 SLIDE &middot; 87 MENIT NARASI</span>
+        </div>
+        <span class="dossier-meta">RUJUKAN: IHO S-4 &bull; S-23 &bull; S-52 &bull; S-57 &bull; S-65 &bull; S-100</span>
+      </div>
+
+      <h1 class="hero-title">Standar Peta Navigasi Laut</h1>
+      <p class="standfirst">
+        Peta navigasi laut hanya aman digunakan bila diproduksi, dipertukarkan, dan ditampilkan dengan aturan seragam di seluruh dunia. Telusuri enam standar inti IHO beserta simulator ECDIS S-52, topologi vektor S-57, batas laut S-23 Nusantara, dan hidrografi dinamis S-100.
+      </p>
+    </header>
+
+    <!-- KEY METRICS ROW -->
+    <section class="kpi-grid" aria-label="Ringkasan Modul dan Data Indonesia">
+      <div class="figure-card">
+        <div class="figure-label">Cakupan Kuliah</div>
+        <div class="figure-value">23 Slide</div>
+        <div class="figure-sub">5 bagian materi &middot; estimasi 87 menit narasi + 13 menit diskusi</div>
+      </div>
+      <div class="figure-card">
+        <div class="figure-label">Katalog Pushidrosal (2025)</div>
+        <div class="figure-value">601 / 631</div>
+        <div class="figure-sub">601 peta kertas &amp; 631 sel ENC resmi perairan Indonesia</div>
+      </div>
+      <div class="figure-card">
+        <div class="figure-label">Mandat IMO MSC.530(106)</div>
+        <div class="figure-value">1 Jan 2029</div>
+        <div class="figure-sub">Seluruh ECDIS baru wajib mendukung ekosistem S-100 (Dual-Fuel)</div>
+      </div>
+      <div class="figure-card">
+        <div class="figure-label">Batas Ukuran Sel ENC</div>
+        <div class="figure-value">5 MB</div>
+        <div class="figure-sub">Format ISO/IEC 8211 dengan topologi Chain-Node Level 2</div>
+      </div>
+    </section>
+
+    <!-- COURSE NAVIGATION & PROGRESS -->
+    <nav class="course-nav" aria-label="Navigasi Bagian Pembelajaran">
+      <div class="nav-pills">
+        <a class="nav-jump" href="#bagian-1"><span class="idx">01</span> S-4 &amp; S-23 (Slide 1–6)</a>
+        <a class="nav-jump" href="#bagian-2"><span class="idx">02</span> S-52 ECDIS (Slide 7–9)</a>
+        <a class="nav-jump" href="#bagian-3"><span class="idx">03</span> S-57 Model Data (Slide 10–16)</a>
+        <a class="nav-jump" href="#bagian-4"><span class="idx">04</span> S-65 Produksi (Slide 17–19)</a>
+        <a class="nav-jump" href="#bagian-5"><span class="idx">05</span> S-100 Dinamis (Slide 20–23)</a>
+      </div>
+      <div class="progress-readout">
+        <span id="progress-label">Progres Slide: 0 / 23 Selesai</span>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+    </nav>
+
+    <!-- =====================================================================
+         BAGIAN 1: S-4, PETA INT, & S-23 (SLIDE 1 - 6)
+    ====================================================================== -->
+    <section id="bagian-1" class="module-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">BAGIAN 01</span>
+          <span class="dossier-meta">SLIDE 1 SAMPAI 6 &middot; DURASI 20 MENIT</span>
+        </div>
+        <span class="dossier-meta">STANDAR IHO, PETA INT (S-4), &amp; TOPONIM S-23</span>
+      </div>
+      <h2 class="section-title">Dari Peta Kertas Internasional ke Batas Laut S-23</h2>
+      <p class="section-deck">
+        Seragamnya simbol peta lintas negara bertumpu pada S-4 untuk peta cetak/INT dan S-23 untuk toponim serta batas hidrografi laut dunia—termasuk pengelompokan nomor 48 Nusantara dan dinamika penamaan Laut Natuna Utara.
+      </p>
+
+      <!-- Slide Deck Part 1 -->
+      <div class="slide-deck-grid" id="deck-part-1"></div>
+
+      <!-- Comparative Table: Peta Kertas vs RNC vs ENC -->
+      <div class="table-wrap">
+        <table class="dossier-table">
+          <thead>
+            <tr>
+              <th>Aspek</th>
+              <th>Peta Laut Kertas / INT (S-4)</th>
+              <th>RNC — Raster (S-61)</th>
+              <th>ENC — Vektor (S-57)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Bentuk Data</strong></td>
+              <td>Lembar cetak (maksimum A0: 1189 &times; 841 mm)</td>
+              <td>Citra raster hasil pindai</td>
+              <td>Basis data vektor berobjek (atribut &amp; geometri terpisah)</td>
+            </tr>
+            <tr>
+              <td><strong>Tampilan Layar</strong></td>
+              <td>Tetap seperti dicetak</td>
+              <td>Tetap seperti dicetak</td>
+              <td>Diatur S-52 (Siang/Senja/Malam &amp; kontur aman)</td>
+            </tr>
+            <tr>
+              <td><strong>Pemutakhiran</strong></td>
+              <td>Koreksi tangan dari Berita Pelaut (BPI/NtM)</td>
+              <td>Penggantian berkas raster</td>
+              <td>Berkas pembaruan (<em>update</em>) otomatis berbasis record</td>
+            </tr>
+            <tr>
+              <td><strong>Analisis Navigasi</strong></td>
+              <td>Manual oleh mualim</td>
+              <td>Tidak ada analisis objek</td>
+              <td>Alarm otomatis kedalaman aman, bahaya, &amp; area terlarang</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- INTERACTIVE LAB 1: S-23 SEA BOUNDARIES EXPLORER -->
+      <div class="lab-card" id="lab-s23">
+        <div class="lab-header">
+          <div>
+            <span class="dossier-pill">EKSPLORER S-23</span>
+            <h3 class="lab-title">Peta Indeks &amp; Batas Laut S-23 (Sheet 1 Global &amp; Sheet 3 Nusantara)</h3>
+          </div>
+          <div class="control-row">
+            <button type="button" class="btn btn-secondary active-toggle" id="btn-sheet-3" onclick="switchS23Sheet('sheet3')">Sheet 3: Nusantara (48a–o)</button>
+            <button type="button" class="btn btn-secondary" id="btn-sheet-1" onclick="switchS23Sheet('sheet1')">Sheet 1: Indeks Global</button>
+          </div>
+        </div>
+
+        <div class="lab-grid-2">
+          <div>
+            <div id="s23-map" aria-label="Peta Vektor Interaktif Batas Laut S-23"></div>
+            <div class="sea-badge-list" id="s23-chips"></div>
+          </div>
+          <div>
+            <div class="figure-card" style="margin-bottom: var(--space-md);">
+              <div class="figure-label">Identitas Toponim Terpilih</div>
+              <div class="figure-value" id="s23-code" style="font-size:1.6rem;">48(n)</div>
+              <div id="s23-name" style="font-weight:700; color:var(--secondary); margin-top:0.25rem;">Laut Jawa (Java Sea)</div>
+              <p id="s23-desc" style="font-size:0.9rem; margin:0.6rem 0;">
+                Dibatasi di utara oleh pantai selatan Kalimantan antara Tanjung Puting dan Tanjung Selatan, di timur oleh garis ke Pulau Kangean dan Bali, di selatan oleh pantai utara Jawa, serta di barat oleh garis ke Sumatra.
+              </p>
+              <div class="mono" id="s23-note" style="font-size:0.78rem; color:var(--tertiary); border-top:1px solid var(--outline-variant); padding-top:0.5rem;">
+                Status S-23 (1953): Batas hidrografi, bukan batas politik atau ZEE (UNCLOS 1982).
+              </div>
+            </div>
+            <div class="aside-box">
+              <strong>Kasus Laut Natuna Utara (14 Juli 2017):</strong> Pemerintah RI menerbitkan Peta NKRI yang menamai ZEE di utara Kepulauan Natuna sebagai <em>Laut Natuna Utara</em>. Tiongkok memprotes dengan merujuk S-23 No. 49 (Laut Cina Selatan). Kajian kartografis BIG, KKP, dan Pushidrosal menegaskan perlunya dasar hukum gazetir nasional sebelum dibahas di forum IHO—sejalan dengan transisi menuju set data digital bernomor <strong>S-130</strong> (2025/2026).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         BAGIAN 2: S-52 TAMPILAN ECDIS (SLIDE 7 - 9)
+    ====================================================================== -->
+    <section id="bagian-2" class="module-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">BAGIAN 02</span>
+          <span class="dossier-meta">SLIDE 7 SAMPAI 9 &middot; DURASI 13 MENIT</span>
+        </div>
+        <span class="dossier-meta">PRESENTATION LIBRARY S-52 &amp; KALIBRASI WARNA CIE</span>
+      </div>
+      <h2 class="section-title">Mengubah Basis Data ENC Menjadi Tampilan Layar ECDIS yang Aman</h2>
+      <p class="section-deck">
+        S-52 memastikan warna dan simbol yang dilihat mualim seragam di semua merek ECDIS melalui tabel pencarian (<em>look-up table</em>) dan koordinat kromatisitas CIE (x, y, L), bukan RGB yang bergantung pada perangkat.
+      </p>
+
+      <!-- Slide Deck Part 2 -->
+      <div class="slide-deck-grid" id="deck-part-2"></div>
+
+      <!-- INTERACTIVE LAB 2: S-52 ECDIS DISPLAY SIMULATOR -->
+      <div class="lab-card" id="lab-s52">
+        <div class="lab-header">
+          <div>
+            <span class="dossier-pill">SIMULATOR S-52 ECDIS</span>
+            <h3 class="lab-title">Palet Siang/Senja/Malam, Kontur Aman (<em>Safety Contour</em>), &amp; Simbolisasi TSS</h3>
+          </div>
+          <div class="control-row">
+            <button type="button" class="btn btn-secondary active-toggle" id="pal-day" onclick="setS52Palette('day')">Day (Siang)</button>
+            <button type="button" class="btn btn-secondary" id="pal-dusk" onclick="setS52Palette('dusk')">Dusk (Senja)</button>
+            <button type="button" class="btn btn-secondary" id="pal-night" onclick="setS52Palette('night')">Night (Malam)</button>
+          </div>
+        </div>
+
+        <div class="lab-grid-2">
+          <!-- ECDIS Simulated Display -->
+          <div class="ecdis-monitor">
+            <div class="ecdis-statusbar">
+              <span>SEL: ID40069A &middot; SELAT SUNDA</span>
+              <span id="ecdis-mode-readout">PALET: DAY (CIE CALIBRATED)</span>
+              <span id="ecdis-sc-readout">SAFETY CONTOUR: 10 m</span>
+            </div>
+            <div class="ecdis-screen-wrap">
+              <svg id="ecdis-svg" class="ecdis-svg" viewBox="0 0 640 360" role="img" aria-label="Simulasi Layar ECDIS S-52 Selat Sunda"></svg>
+            </div>
+            <div id="ecdis-alarm-box" class="ecdis-alert-bar ecdis-alert-safe">
+              <i data-lucide="shield-check" aria-hidden="true" style="width:16px;height:16px;"></i>
+              <span id="ecdis-alarm-text">Rute aman: Kedalaman alur pelayaran &ge; kontur aman kapal (10 m).</span>
+            </div>
+          </div>
+
+          <!-- S-52 Controls & CIE Token Inspector -->
+          <div>
+            <div class="control-group">
+              <label class="control-label" for="s52-sc-slider">Kontur Keselamatan / Safety Contour (m): <span id="s52-sc-val" class="mono">10 m</span></label>
+              <div class="control-row">
+                <input type="range" id="s52-sc-slider" class="dossier-range" min="5" max="30" step="5" value="10" oninput="syncSafetyContourSlider(this.value)" style="flex:1;">
+                <input type="number" id="s52-sc-num" class="dossier-input mono" min="5" max="30" step="5" value="10" oninput="syncSafetyContourNumber(this.value)" style="width:80px;">
+              </div>
+              <span style="font-size:0.8rem; color:var(--on-surface-variant);">Default IMO bila tidak diatur operator adalah 30 m. Perairan &le; kontur aman diberi warna biru dangkal (DEPMS/DEPVS).</span>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Gaya Simbol Titik &amp; Batas Area (Annex A)</span>
+              <div class="control-row">
+                <button type="button" class="btn btn-secondary active-toggle" id="sym-simplified" onclick="setS52SymbolStyle('simplified')">Simplified (Layar)</button>
+                <button type="button" class="btn btn-secondary" id="sym-paper" onclick="setS52SymbolStyle('paper')">Paper Chart (INT 1)</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Lapisan Bagan Pemisahan Alur (TSS Selat Sunda)</span>
+              <div class="control-row">
+                <button type="button" class="btn btn-secondary active-toggle" id="btn-tss-toggle" onclick="toggleS52TSS()">TSS ALKI: AKTIF</button>
+              </div>
+            </div>
+
+            <div class="table-wrap" style="margin-bottom:0;">
+              <table class="dossier-table" style="font-size:0.82rem;">
+                <thead>
+                  <tr>
+                    <th>Color Token</th>
+                    <th>Zona Kedalaman</th>
+                    <th>CIE (x, y, L)</th>
+                  </tr>
+                </thead>
+                <tbody id="s52-cie-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         BAGIAN 3: S-57 MODEL DATA & TOPOLOGI (SLIDE 10 - 16)
+    ====================================================================== -->
+    <section id="bagian-3" class="module-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">BAGIAN 03</span>
+          <span class="dossier-meta">SLIDE 10 SAMPAI 16 &middot; DURASI 27 MENIT</span>
+        </div>
+        <span class="dossier-meta">MODEL TEORETIS S-57, OBJEK CATALOGUE, &amp; TOPOLOGI</span>
+      </div>
+      <h2 class="section-title">Arsitektur Data Vektor S-57: Pemisahan Fitur, Geometri, dan Topologi</h2>
+      <p class="section-deck">
+        Berbeda dengan CAD biasa, S-57 memisahkan deskripsi dunia nyata (<em>Feature Object</em>) dari koordinat geometri (<em>Spatial Object</em>), sehingga satu garis pantai dipakai bersama oleh daratan dan area kedalaman tanpa duplikasi.
+      </p>
+
+      <!-- Slide Deck Part 3 -->
+      <div class="slide-deck-grid" id="deck-part-3"></div>
+
+      <!-- INTERACTIVE LAB 3: S-57 TOPOLOGY & OBJECT MODEL VISUALIZER -->
+      <div class="lab-card" id="lab-s57">
+        <div class="lab-header">
+          <div>
+            <span class="dossier-pill">VISUALISATOR S-57</span>
+            <h3 class="lab-title">4 Level Topologi Vektor (DSTR) &amp; Inspektor Objek Fitur vs Spasial</h3>
+          </div>
+          <div class="control-row">
+            <button type="button" class="btn btn-secondary" id="topo-1" onclick="setS57Topology(1)">1. Spaghetti (CS)</button>
+            <button type="button" class="btn btn-secondary active-toggle" id="topo-2" onclick="setS57Topology(2)">2. Chain-Node (CN &bull; ENC)</button>
+            <button type="button" class="btn btn-secondary" id="topo-3" onclick="setS57Topology(3)">3. Planar Graph (PG)</button>
+            <button type="button" class="btn btn-secondary" id="topo-4" onclick="setS57Topology(4)">4. Full Topology (FT)</button>
+          </div>
+        </div>
+
+        <div class="lab-grid-2">
+          <div>
+            <svg id="s57-topo-svg" class="topo-svg" viewBox="0 0 560 280" role="img" aria-label="Diagram Topologi Vektor S-57"></svg>
+            <div id="s57-topo-summary" class="aside-box" style="margin-top: var(--space-sm);"></div>
+          </div>
+
+          <div>
+            <div class="control-group">
+              <label class="control-label" for="s57-obj-select">Inspeksi Kelas Objek Fitur (S-57 Appendix A)</label>
+              <select id="s57-obj-select" class="dossier-select" onchange="selectS57Object(this.value)">
+                <option value="DEPARE">Geo: DEPARE (Depth Area &mdash; Group 1)</option>
+                <option value="LIGHTS">Geo: LIGHTS (Suar / Mercusuar)</option>
+                <option value="BOYLAT">Geo: BOYLAT (Pelampung Lateral)</option>
+                <option value="M_QUAL">Meta: M_QUAL (Kualitas Data / CATZOC)</option>
+                <option value="C_AGGR">Collection: C_AGGR (Agregasi Struktur Suar)</option>
+                <option value="TEXTS">Cartographic: $TEXTS (Teks Kartografis)</option>
+              </select>
+            </div>
+
+            <div class="figure-card" id="s57-obj-detail"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         BAGIAN 4: S-65 PRODUKSI & PENAMAAN SEL ENC (SLIDE 17 - 19)
+    ====================================================================== -->
+    <section id="bagian-4" class="module-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">BAGIAN 04</span>
+          <span class="dossier-meta">SLIDE 17 SAMPAI 19 &middot; DURASI 13 MENIT</span>
+        </div>
+        <span class="dossier-meta">PRODUKSI ENC S-65, TUJUAN NAVIGASI, &amp; MSS ENC</span>
+      </div>
+      <h2 class="section-title">Dari Kantor Hidrografi ke Anjungan Kapal: Skema Sel &amp; Produksi ENC</h2>
+      <p class="section-deck">
+        S-65 memandu kantor hidrografi mulai dari penentuan batas sel (maksimum 5 MB), pengkodean nama sel 8 karakter berdasarkan enam tujuan navigasi, hingga distribusi terenkripsi S-63 seperti kolaborasi Malacca and Singapore Straits (MSS) ENC.
+      </p>
+
+      <!-- Slide Deck Part 4 -->
+      <div class="slide-deck-grid" id="deck-part-4"></div>
+
+      <!-- INTERACTIVE LAB 4: ENC CELL DECODER (S-65) -->
+      <div class="lab-card" id="lab-s65">
+        <div class="lab-header">
+          <div>
+            <span class="dossier-pill">DECODER SEL ENC</span>
+            <h3 class="lab-title">Pembongkaran Nama Sel ENC 8 Karakter (Format CCPXXXXX)</h3>
+          </div>
+          <div class="control-row">
+            <button type="button" class="btn btn-secondary" onclick="loadCellPreset('ID300069')">Contoh: ID300069</button>
+            <button type="button" class="btn btn-secondary" onclick="loadCellPreset('ID500112')">Contoh: ID500112</button>
+            <button type="button" class="btn btn-secondary" onclick="loadCellPreset('MS400001')">Contoh: MS400001 (MSS)</button>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div class="control-group" style="flex:1 1 180px; margin-bottom:0;">
+            <label class="control-label" for="enc-producer">Kode Produsen (2 Huruf)</label>
+            <select id="enc-producer" class="dossier-select" onchange="updateCellDecoder()">
+              <option value="ID">ID &mdash; Pushidrosal (Indonesia)</option>
+              <option value="MY">MY &mdash; Pusat Hidrografi Nasional (Malaysia)</option>
+              <option value="SG">SG &mdash; MPA Hydrographic (Singapura)</option>
+              <option value="MS">MS &mdash; Malacca &amp; Singapore Straits (Joint)</option>
+              <option value="GB">GB &mdash; UK Hydrographic Office</option>
+            </select>
+          </div>
+          <div class="control-group" style="flex:1 1 220px; margin-bottom:0;">
+            <label class="control-label" for="enc-purpose">Tujuan Navigasi (Angka 1–6)</label>
+            <select id="enc-purpose" class="dossier-select" onchange="updateCellDecoder()">
+              <option value="1">1 &mdash; Overview (&lt; 1 : 1.500.000)</option>
+              <option value="2">2 &mdash; General (1 : 350.000 – 1.500.000)</option>
+              <option value="3" selected>3 &mdash; Coastal (1 : 90.000 – 350.000)</option>
+              <option value="4">4 &mdash; Approach (1 : 22.000 – 90.000)</option>
+              <option value="5">5 &mdash; Harbour (1 : 4.000 – 22.000)</option>
+              <option value="6">6 &mdash; Berthing (&gt; 1 : 4.000)</option>
+            </select>
+          </div>
+          <div class="control-group" style="flex:1 1 160px; margin-bottom:0;">
+            <label class="control-label" for="enc-unique">Kode Unik (5 Karakter)</label>
+            <input type="text" id="enc-unique" class="dossier-input mono" maxlength="5" value="00069" oninput="updateCellDecoder()">
+          </div>
+        </div>
+
+        <div class="cell-breakdown" id="enc-cell-output"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         BAGIAN 5: S-100 HIDROGRAFI DINAMIS & TRANSISI (SLIDE 20 - 23)
+    ====================================================================== -->
+    <section id="bagian-5" class="module-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">BAGIAN 05</span>
+          <span class="dossier-meta">SLIDE 20 SAMPAI 23 &middot; DURASI 14 MENIT</span>
+        </div>
+        <span class="dossier-meta">KERANGKA S-100 (ISO 19100), S-1xx, &amp; JADWAL IMO</span>
+      </div>
+      <h2 class="section-title">S-100: Dari Peta Statis Menuju Navigasi 4-Dimensi (x, y, z, t)</h2>
+      <p class="section-deck">
+        S-100 adalah kerangka berbasis ISO 19100 yang menyatukan ENC generasi baru (S-101) dengan grid batimetri beresolusi tinggi (S-102), pasang surut (S-104), dan arus permukaan (S-111) untuk menampilkan kedalaman nyata secara dinamis.
+      </p>
+
+      <!-- Slide Deck Part 5 -->
+      <div class="slide-deck-grid" id="deck-part-5"></div>
+
+      <!-- INTERACTIVE LAB 5: S-100 DYNAMIC DEPTH SIMULATOR -->
+      <div class="lab-card" id="lab-s100">
+        <div class="lab-header">
+          <div>
+            <span class="dossier-pill">SIMULATOR S-100</span>
+            <h3 class="lab-title">Kedalaman Statis S-57 vs Kedalaman Dinamis &amp; UKC S-100</h3>
+          </div>
+          <div class="control-row">
+            <button type="button" class="btn btn-secondary active-toggle" id="layer-s102" onclick="toggleS100Layer('s102')">S-102 Batimetri Grid</button>
+            <button type="button" class="btn btn-secondary active-toggle" id="layer-s104" onclick="toggleS100Layer('s104')">S-104 Pasang Surut</button>
+            <button type="button" class="btn btn-secondary active-toggle" id="layer-s111" onclick="toggleS100Layer('s111')">S-111 Arus Permukaan</button>
+          </div>
+        </div>
+
+        <div class="lab-grid-2">
+          <div class="s100-canvas-wrap">
+            <svg id="s100-svg" class="s100-svg" viewBox="0 0 600 300" role="img" aria-label="Profil Kedalaman Dinamis S-100 vs Statis S-57"></svg>
+          </div>
+
+          <div>
+            <div class="control-group">
+              <label class="control-label" for="s100-tide-slider">Tinggi Muka Air S-104 (Pasang Surut terhadap Datum): <span id="s100-tide-val" class="mono">+1.2 m</span></label>
+              <div class="control-row">
+                <input type="range" id="s100-tide-slider" class="dossier-range" min="-0.5" max="2.5" step="0.1" value="1.2" oninput="syncTideSlider(this.value)" style="flex:1;">
+                <input type="number" id="s100-tide-num" class="dossier-input mono" min="-0.5" max="2.5" step="0.1" value="1.2" oninput="syncTideNumber(this.value)" style="width:84px;">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="s100-draft-slider">Sarat Kapal (Vessel Draft): <span id="s100-draft-val" class="mono">11.5 m</span></label>
+              <div class="control-row">
+                <input type="range" id="s100-draft-slider" class="dossier-range" min="6.0" max="15.0" step="0.5" value="11.5" oninput="syncDraftSlider(this.value)" style="flex:1;">
+                <input type="number" id="s100-draft-num" class="dossier-input mono" min="6.0" max="15.0" step="0.5" value="11.5" oninput="syncDraftNumber(this.value)" style="width:84px;">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="s100-current-slider">Kecepatan Arus Permukaan S-111 (Knot): <span id="s100-current-val" class="mono">2.4 kn</span></label>
+              <input type="range" id="s100-current-slider" class="dossier-range" min="0" max="5.0" step="0.2" value="2.4" oninput="updateS100Current(this.value)">
+            </div>
+
+            <div class="kpi-grid" style="margin-bottom:0; grid-template-columns:1fr 1fr;">
+              <div class="figure-card" style="padding:0.75rem;">
+                <div class="figure-label">Kedalaman Statis S-57</div>
+                <div class="figure-value" id="out-s57-depth" style="font-size:1.45rem;">12.0 m</div>
+                <div class="figure-sub">Relatif Chart Datum</div>
+              </div>
+              <div class="figure-card" style="padding:0.75rem;">
+                <div class="figure-label">UKC Dinamis S-100</div>
+                <div class="figure-value" id="out-s100-ukc" style="font-size:1.45rem;">+1.7 m</div>
+                <div class="figure-sub" id="out-s100-status">Aman melintas</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- IMO Transition Timeline -->
+        <div style="margin-top: var(--space-lg); border-top: 1px solid var(--outline-variant); padding-top: var(--space-md);">
+          <div class="control-label">Garis Waktu Transisi IMO MSC.530(106) &amp; Implementasi Indonesia</div>
+          <div class="timeline-row">
+            <div class="timeline-node">
+              <div class="mono" style="font-weight:700; color:var(--secondary);">Nov 2022</div>
+              <div style="font-weight:600; font-size:0.9rem;">Adopsi MSC.530(106)</div>
+              <div style="font-size:0.82rem; color:var(--on-surface-variant);">IMO menetapkan standar kinerja ECDIS berbasis S-100 (revisi Rev.1 Mei 2024 menambah S-421).</div>
+            </div>
+            <div class="timeline-node milestone-active">
+              <div class="mono" style="font-weight:700; color:var(--tertiary);">1 Jan 2026</div>
+              <div style="font-weight:600; font-size:0.9rem;">Fase Sukarela &amp; S-100 Phase 1</div>
+              <div style="font-size:0.82rem; color:var(--on-surface-variant);">ECDIS S-100 mulai boleh dipasang. Uji laut Pushidrosal di Teluk Jakarta (Sep 2026).</div>
+            </div>
+            <div class="timeline-node">
+              <div class="mono" style="font-weight:700; color:var(--secondary);">~2028</div>
+              <div style="font-weight:600; font-size:0.9rem;">Ketersediaan Komersial</div>
+              <div style="font-size:0.82rem; color:var(--on-surface-variant);">Type-approved S-100 ECDIS komersial tersedia luas dengan mode Dual-Fuel.</div>
+            </div>
+            <div class="timeline-node milestone-active">
+              <div class="mono" style="font-weight:700; color:var(--error);">1 Jan 2029</div>
+              <div style="font-weight:600; font-size:0.9rem;">Mandat Wajib IMO</div>
+              <div style="font-size:0.82rem; color:var(--on-surface-variant);">Semua instalasi ECDIS baru/retrofit wajib mendukung S-100 (Dual-Fuel S-57 &amp; S-101).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LATIHAN PEMAHAMAN (BUKU AJAR) -->
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">EVALUASI</span>
+          <span class="dossier-meta">LATIHAN PEMAHAMAN KONSEP INTI</span>
+        </div>
+        <span class="dossier-meta" id="quiz-score-meta">SKOR: 0 / 4</span>
+      </div>
+      <div class="quiz-grid" id="quiz-container"></div>
+    </section>
+
+    <footer class="aside-box">
+      <strong>Sumber Materi &amp; Rujukan:</strong> Disusun dari <em>Buku Ajar &amp; Narasi Slide Standar Peta Navigasi Laut (GD3201 Kartografi)</em> serta spesifikasi resmi International Hydrographic Organization (S-4 Ed. 4.10.0, S-23 Ed. 3 1953, S-52 Ed. 6.1.1, S-57 Ed. 3.1.0, S-63, S-65 Ed. 2.1.0, S-100 Ed. 4.0.0/5.2.1), resolusi IMO MSC.530(106), dan laporan nasional Pushidrosal.
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       1. DATA SLIDE LENGKAP (23 SLIDE, 5 BAGIAN)
+    ========================================================================= */
+    const SLIDES_DATA = [
+      {
+        id: 1, part: 1, title: `Kartografi Dijital: Standar Peta Navigasi Laut`, dur: `2 menit`,
+        points: [
+          { k: `Premis Keselamatan`, v: `Mualim melintasi 5–6 negara tanpa perlu mempelajari ulang simbol karena aturan IHO seragam.` },
+          { k: `Fokus Bab`, v: `Enam standar inti IHO (S-4, S-23, S-52, S-57, S-65, S-100) serta contoh penerapan di Indonesia.` }
+        ],
+        narration: `Bayangkan seorang mualim kapal tanker yang berlayar dari Teluk Persia ke Jepang. Dalam satu pelayaran ia memakai peta dari lima atau enam negara, tetapi tidak perlu belajar simbol baru setiap kali berganti peta. Hal itu dimungkinkan karena semua kantor hidrografi di dunia membuat peta dengan aturan seragam dari International Hydrographic Organization (IHO).`,
+        transition: `Sekarang kita lihat arsitektur keluarga standar IHO dan siapa penerapnya di Indonesia.`
+      },
+      {
+        id: 2, part: 1, title: `Keluarga Standar IHO & Peran Pushidrosal`, dur: `3 menit`,
+        points: [
+          { k: `Jembatan Ingatan`, v: `S-4 kertas, S-23 batas laut, S-57 data, S-52 layar, S-65 pabrik ENC, S-100 masa depan.` },
+          { k: `Pushidrosal (2025)`, v: `Mengelola 601 peta laut kertas dan 631 sel ENC resmi di perairan Indonesia.` }
+        ],
+        narration: `Cara mudah mengingatnya: S-4 untuk kertas, S-57 untuk data, S-52 untuk layar, S-65 untuk pabrik produksinya, dan S-100 untuk masa depan—ditambah S-23 yang mengatur nama dan batas laut. Di Indonesia, seluruh standar ini diterapkan oleh Pushidrosal. Laporan nasional 2025 mencatat Pushidrosal mengelola 601 peta kertas dan 631 sel ENC. Selalu cek edisi terbaru di laman IHO karena standar terus berkembang (misalnya S-4 Ed. 4.10.0 dan S-100 Ed. 5.2.1).`,
+        transition: `Sekarang kita lihat dua produk utama dalam kartografi laut: peta INT dan ENC.`
+      },
+      {
+        id: 3, part: 1, title: `Peta INT (S-4, INT 1, INT 2) & ENC`, dur: `5 menit`,
+        points: [
+          { k: `Peta INT & S-4`, v: `Ukuran maks A0 (1189 × 841 mm); skala ≥ 1:80.000 wajib skala tepi (INT 2).` },
+          { k: `Studi Kasus RI`, v: `Peta INT fokus pada ALKI; Peta Laut No. 69 Laut Jawa (2017) lulus perbaikan 10 dari 17 cek otomatis.` }
+        ],
+        narration: `Peta INT dibuat untuk menjamin ketersediaan peta pelayaran internasional melalui keseragaman S-4, INT 1 (simbol), dan INT 2 (garis tepi/graduasi). Sementara itu, ENC bukanlah gambar peta, melainkan basis data vektor berobjek sesuai S-57 dengan satuan cakupan sel. Karena berupa basis data dengan atribut suar dan kedalaman, ECDIS mampu membunyikan alarm bahaya secara otomatis—kemampuan yang tidak dimiliki peta raster pindai. Di Indonesia, Pushidrosal memproduksi peta INT terutama di Alur Laut Kepulauan Indonesia (ALKI) dengan cakupan 100% skala passage dan pantai.`,
+        transition: `Peta yang baik harus memakai nama laut yang benar. Rujukannya adalah S-23.`
+      },
+      {
+        id: 4, part: 1, title: `Dokumen S-23: Limits of Oceans and Seas`, dur: `4 menit`,
+        points: [
+          { k: `Edisi & Masa Depan`, v: `Ed. 3 (1953) masih berlaku; draf 1986/2002 gagal. Majelis IHO 2020 menetapkan S-130 bernomor.` },
+          { k: `Laut Natuna Utara`, v: `Peta NKRI 14 Juli 2017 memicu diskusi geopolitik terkait penamaan No. 49 Laut Cina Selatan.` }
+        ],
+        narration: `S-23 menetapkan nama dan batas samudra serta laut di dunia sebagai rujukan toponim hidrografi. Edisi ketiganya terbit tahun 1953 dan masih berlaku karena upaya edisi keempat (1986 dan 2002) gagal mencapai konsensus. Penting diingat: batas S-23 adalah batas kemudahan kantor hidrografi, bukan batas politik atau ZEE (UNCLOS 1982). Kasus Laut Natuna Utara pada Peta NKRI 2017 memperlihatkan bahwa toponim nasional memerlukan kajian kartografis dan dasar hukum gazetir sebelum dibawa ke forum IHO.`,
+        transition: `Mari kita lihat lembar peta lampiran S-23 secara langsung.`
+      },
+      {
+        id: 5, part: 1, title: `Lembar Peta S-23 Sheet 1 (Indeks Global)`, dur: `2 menit`,
+        points: [
+          { k: `Struktur Indeks`, v: `Setiap samudra dan laut diberi nomor unik yang merujuk deskripsi batas tertulis.` },
+          { k: `Garis Delimitasi`, v: `Menghubungkan titik geografis nyata seperti tanjung, pulau, atau garis lintang/bujur.` }
+        ],
+        narration: `Sheet 1 adalah peta indeks dunia dari S-23. Setiap samudra dan laut diberi nomor, dengan garis batas yang menghubungkan tanjung, pulau, atau meridian/paralel tertentu. Kawasan yang padat seperti Nusantara diperbesar secara khusus pada lembar tersendiri.`,
+        transition: `Lembar berikutnya mencakup kawasan Asia Tenggara yang lebih dekat dengan kita.`
+      },
+      {
+        id: 6, part: 1, title: `Lembar Peta S-23 Sheet 3 (Nusantara No. 48)`, dur: `3 menit`,
+        points: [
+          { k: `East Indian Archipelago`, v: `Nomor 48(a)–48(o): Sulu, Sulawesi, Maluku, Seram, Banda, Arafura, Timor, Flores, Bali, Jawa, Sawu.` },
+          { k: `Perairan Sekitar`, v: `Selat Malaka & Singapura (46a/46b), Laut Cina Selatan (49), Samudra Hindia (45).` }
+        ],
+        narration: `Sheet 3 memperbesar kawasan Asia Tenggara. Seluruh laut di Nusantara dikelompokkan dalam nomor 48 (East Indian Archipelago) dengan sub-huruf, misalnya 48(b) Laut Sulawesi, 48(g) Laut Banda, 48(j) Laut Flores, 48(n) Laut Jawa, dan 48(o) Laut Sawu. Catatan pada kepala peta menegaskan bahwa delimitasi ini semata-mata untuk kepentingan hidrografi dan tidak bermakna politis.`,
+        transition: `Sekarang kita beralih dari peta kertas ke tampilan layar ECDIS melalui standar S-52.`
+      },
+      {
+        id: 7, part: 2, title: `Struktur Dokumen S-52`, dur: `4 menit`,
+        points: [
+          { k: `Peran S-52`, v: `Menjawab "bagaimana data ENC harus tampil di layar" (Ed. 6.1.1 Okt 2014).` },
+          { k: `Annex A & C`, v: `Annex A (Presentation Library & Look-up Tables B–F); Annex C (prosedur kalibrasi warna).` }
+        ],
+        narration: `Jika S-57 menjawab data apa yang disimpan, S-52 menjawab bagaimana data tampil di layar ECDIS. Bagian intinya adalah Annex A (IHO ECDIS Presentation Library) yang bekerja seperti kamus look-up table: ECDIS membaca kelas objek dan atribut dari ENC, lalu memperoleh instruksi warna, simbol, pola, dan prioritas tampilan. Annex B telah dihapus, sedangkan Annex C mengatur kalibrasi layar.`,
+        transition: `Mari kita lihat bagaimana warna dikodekan secara matematis dalam S-52.`
+      },
+      {
+        id: 8, part: 2, title: `Kodefikasi Warna CIE & Safety Contour`, dur: `5 menit`,
+        points: [
+          { k: `CIE (x, y, L)`, v: `Independen perangkat (tidak memakai RGB). Contoh DEPDW (0,28; 0,31; 80) & DEPMS (0,24; 0,26; 55).` },
+          { k: `Safety Contour`, v: `Warna laut dinamis mengikuti sarat kapal; 3 palet (Day, Dusk, Night) menjaga adaptasi mata.` }
+        ],
+        narration: `Setiap warna S-52 didefinisikan dalam koordinat kromatisitas CIE (x, y) dan luminans L agar identik di monitor mana pun setelah dikalibrasi. Navigator memasukkan nilai kontur aman (Safety Contour)—misalnya 10 m atau default 30 m. Perairan lebih dalam tampil terang (DEPDW), sementara yang lebih dangkal tampil biru (DEPMS). Tiga palet (Day, Dusk, Night) menjaga keterbacaan baik di bawah terik matahari maupun di anjungan gelap malam hari.`,
+        transition: `Selain warna, S-52 juga menstandarkan simbol titik, garis, dan area.`
+      },
+      {
+        id: 9, part: 2, title: `Simbolisasi ECDIS & Studi Kasus TSS ALKI`, dur: `4 menit`,
+        points: [
+          { k: `Dua Gaya Simbol`, v: `Titik: gaya peta kertas (INT 1) vs disederhanakan; Area: batas polos vs batas bersimbol.` },
+          { k: `TSS Selat Sunda & Lombok`, v: `Diadopsi IMO Juni 2019 (berlaku 1 Juli 2020) dan diselaraskan simbolisasinya di IHO NCWG.` }
+        ],
+        narration: `Navigator dapat memilih gaya simbol titik sederhana yang kontras di layar atau gaya peta kertas tradisional. Contoh nyata penerapannya adalah penetapan Bagan Pemisahan Alur (TSS) di Selat Sunda dan Selat Lombok yang berada di dalam ALKI. Karena hal ini, Pushidrosal mengajukan makalah ke IHO Nautical Cartography Working Group pada 2019 untuk memastikan simbol TSS dan arah lalu lintas tampil konsisten.`,
+        transition: `Setelah memahami tampilannya, mari kita bedah struktur data di balik layar pada standar S-57.`
+      },
+      {
+        id: 10, part: 3, title: `Pengantar S-57: Transfer Standard Digital`, dur: `3 menit`,
+        points: [
+          { k: `S-57 Ed. 3.1.0 (2000)`, v: `Format pertukaran resmi data hidrografi digital dan spesifikasi ENC saat ini.` },
+          { k: `Komunikasi UML`, v: `Model data dijelaskan menggunakan diagram Unified Modeling Language (UML).` }
+        ],
+        narration: `S-57 merupakan standar pertukaran data hidrografi digital yang menjadi dasar pembuatan ENC modern. Model datanya dikomunikasikan melalui diagram UML sehingga pengembang perangkat lunak di seluruh dunia dapat membaca kelas, atribut, dan relasi objek tanpa ambiguitas.`,
+        transition: `Mari kita telusuri susunan dokumen S-57 dari Part 1 hingga Appendix B.`
+      },
+      {
+        id: 11, part: 3, title: `Muatan Dokumen S-57`, dur: `3 menit`,
+        points: [
+          { k: `Part 1–3`, v: `Part 1 General Intro, Part 2 Theoretical Data Model, Part 3 Data Structure.` },
+          { k: `Appendix A & B`, v: `Appendix A (Object Catalogue) dan Appendix B (Product Specifications, B.1 untuk ENC).` }
+        ],
+        narration: `Dokumen S-57 tersusun atas tiga bagian utama—pengantar, model data teoretis, dan struktur data—serta dua lampiran krusial: Appendix A yang memuat Object Catalogue dan Appendix B yang memuat Product Specifications, termasuk Spesifikasi Produk ENC (B.1).`,
+        transition: `Sekarang kita masuk ke inti model datanya, yaitu pemisahan objek fitur dan objek spasial.`
+      },
+      {
+        id: 12, part: 3, title: `Objek dalam S-57: Fitur vs Spasial`, dur: `5 menit`,
+        points: [
+          { k: `4 Jenis Objek Fitur`, v: `Geo (DEPARE, LIGHTS), Meta (M_COVR, M_QUAL/CATZOC), Cartographic ($TEXTS), Collection (C_AGGR).` },
+          { k: `Objek Spasial & Group 1`, v: `Vektor 0D Node, 1D Edge, 2D Face. Group 1 (Skin of the Earth) menutup area tanpa celah/tumpang tindih.` }
+        ],
+        narration: `S-57 memisahkan objek fitur (atribut deskriptif tanpa koordinat) dari objek spasial (geometri Node, Edge, Face). Empat jenis objek fitur meliputi Meta (seperti M_QUAL), Carto, Geo (seperti DEPARE dan LIGHTS), serta Collection (C_AGGR, C_ASSO). Untuk ENC, objek area Group 1 (Skin of the Earth: DEPARE, LNDARE, DRGARE, dll.) wajib menutupi seluruh dataset tanpa celah maupun tumpang tindih.`,
+        transition: `Hubungan geometris antar-objek spasial tersebut diatur oleh empat tingkat topologi.`
+      },
+      {
+        id: 13, part: 3, title: `Empat Level Topologi Data Vektor`, dur: `5 menit`,
+        points: [
+          { k: `Tingkat 1 & 2`, v: `Cartographic Spaghetti (CS, kode 1) tanpa relasi; Chain-Node (CN, kode 2) dipakai oleh ENC.` },
+          { k: `Tingkat 3 & 4`, v: `Planar Graph (PG, kode 3) anti-potong; Full Topology (FT, kode 4) menyertakan Face penuh.` }
+        ],
+        narration: `Setiap dataset S-57 hanya boleh menggunakan satu tingkat topologi (DSTR): Cartographic Spaghetti, Chain-Node, Planar Graph, atau Full Topology. Spesifikasi Produk ENC memilih tingkat Chain-Node (Level 2) karena menjadi titik keseimbangan ideal: satu garis pantai dapat digunakan bersama oleh daratan dan kedalaman tanpa duplikasi geometri, namun produsen tidak terbebani membangun struktur muka (face) secara penuh.`,
+        transition: `Selain model dan topologi, S-57 juga menetapkan konvensi pengodean dan kemasan berkas.`
+      },
+      {
+        id: 14, part: 3, title: `Pengaturan Teknis & Enkapsulasi ISO/IEC 8211`, dur: `4 menit`,
+        points: [
+          { k: `Identitas Unik LNAM`, v: `Gabungan AGEN (instansi), FIDN (nomor fitur), dan FIDS (subdivisi); area dikodekan searah jarum jam.` },
+          { k: `Hierarki ISO 8211`, v: `Exchange Set → File (DDR & DR) → Record → Field → Subfield; update memakai RVER & RUIN.` }
+        ],
+        narration: `Setiap objek fitur memiliki pengenal unik global bernama LNAM. Berkas ENC dikemas menggunakan standar ISO/IEC 8211 yang terdiri atas Data Descriptive Record (DDR) sebagai header dan Data Records (DR) sebagai muatan. Pembaruan (update) dilakukan sangat efisien per record menggunakan nomor versi (RVER) dan instruksi RUIN (sisip, hapus, ubah).`,
+        transition: `Mari kita lihat lebih dekat isi Katalog Objek S-57.`
+      },
+      {
+        id: 15, part: 3, title: `Katalog Objek S-57 (Object Catalogue)`, dur: `4 menit`,
+        points: [
+          { k: `Skema Data`, v: `Bukan daftar data, melainkan daftar model kelas objek (setara Feature Class di SIG).` },
+          { k: `Akronim 6 Huruf`, v: `DEPARE (atribut DRVAL1, DRVAL2) dan LIGHTS (COLOUR, LITCHR, SIGPER, VALNMR).` }
+        ],
+        narration: `Katalog Objek berisi definisi skema kelas objek berakronim enam huruf beserta atribut sahnya. Contohnya DEPARE memakai DRVAL1 dan DRVAL2 untuk batas kedalaman minimum dan maksimum, sementara LIGHTS memakai COLOUR, LITCHR, SIGPER, dan VALNMR—nilai-nilai inilah yang dibaca S-52 untuk menggambar warna dan simbol di layar.`,
+        transition: `Bagaimana data S-57 ini diproses di atas kapal dan dilindungi keamanannya?`
+      },
+      {
+        id: 16, part: 3, title: `Konversi SENC & Keamanan S-63`, dur: `3 menit`,
+        points: [
+          { k: `ENC ke SENC`, v: `ECDIS mengonversi ENC S-57 menjadi format internal SENC untuk performa rendering cepat.` },
+          { k: `Proteksi S-63`, v: `Menggunakan sertifikat Scheme Administrator (SA), Cell Permit, dan HW_ID unik perangkat kapal.` }
+        ],
+        narration: `Saat dimuat ke kapal, berkas ENC diautentikasi dan didekripsi mengikuti standar S-63 menggunakan Cell Permit yang terikat pada HW_ID perangkat. Selanjutnya ECDIS mengonversi ENC ke dalam format internal System Electronic Navigational Chart (SENC) tanpa mengurangi keutuhan informasi sedikit pun.`,
+        transition: `Sekarang kita pelajari bagaimana kantor hidrografi memproduksi sel ENC menurut standar S-65.`
+      },
+      {
+        id: 17, part: 4, title: `Siklus Produksi ENC menurut S-65`, dur: `5 menit`,
+        points: [
+          { k: `Panduan Produksi`, v: `S-65 Ed. 2.1.0 (Mei 2017) memandu kompilasi, validasi, dan pemeliharaan ENC.` },
+          { k: `Batasan Sel`, v: `Satu sel ENC dibatasi maksimal 5 MB dan tidak boleh tumpang tindih pada tujuan navigasi yang sama.` }
+        ],
+        narration: `S-65 adalah panduan praktis bagi kantor hidrografi dalam memproduksi ENC—mulai dari merancang skema sel yang rapi, menjaga batas ukuran sel maksimum 5 MB agar cepat dimuat oleh ECDIS, hingga validasi logika topologi sebelum rilis.`,
+        transition: `Bagaimana cara navigator mengenali skala sebuah sel hanya dari nama berkasnya?`
+      },
+      {
+        id: 18, part: 4, title: `Enam Tujuan Navigasi & Penamaan Sel ENC`, dur: `4 menit`,
+        points: [
+          { k: `Format 8 Karakter`, v: `CCPXXXXX: 2 huruf produsen (CC), 1 angka tujuan navigasi (P: 1–6), dan 5 karakter unik.` },
+          { k: `Skala 1 sampai 6`, v: `1 Overview, 2 General, 3 Coastal, 4 Approach, 5 Harbour, dan 6 Berthing.` }
+        ],
+        narration: `Format nama sel ENC standar adalah delapan karakter: dua huruf kode produsen (misalnya ID untuk Indonesia), satu angka tujuan navigasi dari 1 (Overview samudra) sampai 6 (Berthing dermaga), dan lima karakter unik. Dari nama sel saja, navigator langsung mengetahui tingkat kedetailan peta tersebut.`,
+        transition: `Mari kita lihat bagaimana ENC didistribusikan dan dipelihara secara regional.`
+      },
+      {
+        id: 19, part: 4, title: `Distribusi & Kolaborasi MSS ENC`, dur: `4 menit`,
+        points: [
+          { k: `RENC & Pembaruan`, v: `Distribusi terkoordinasi via RENC untuk validasi mutu serta pengiriman update berkala.` },
+          { k: `Studi Kasus MSS`, v: `Malacca and Singapore Straits (MSS) ENC diproduksi bersama oleh Indonesia, Malaysia, dan Singapura.` }
+        ],
+        narration: `Pemeliharaan ENC memastikan koreksi navigasi langsung terintegrasi ke kapal melalui distribusi RENC. Contoh kolaborasi lintas batas yang sukses di kawasan kita adalah Malacca and Singapore Straits (MSS) ENC, hasil produksi bersama Indonesia, Malaysia, dan Singapura sejak 2005 untuk menjaga keselamatan salah satu selat tersibuk di dunia.`,
+        transition: `Semua yang kita bahas sejauh ini berbasis S-57. Kini kita melangkah ke standar generasi baru: S-100.`
+      },
+      {
+        id: 20, part: 5, title: `Pengantar S-100: Universal Hydrographic Data Model`, dur: `3 menit`,
+        points: [
+          { k: `Pabrik Standar`, v: `S-100 bukan satu produk, melainkan kerangka kerja berbasis seri standar ISO 19100.` },
+          { k: `Registri Daring`, v: `IHO GI Registry (ISO 19135) memastikan definisi fitur & simbol seragam antar-produk.` }
+        ],
+        narration: `S-100 adalah dokumen kerangka untuk mengembangkan berbagai produk dan layanan digital hidrografi, maritim, dan SIG. Karena selaras penuh dengan ISO 19100 dan bertumpu pada registri daring (GI Registry), definisi fitur seperti suar atau kontur dapat digunakan bersama secara konsisten oleh produk-produk seri S-1xx.`,
+        transition: `Apa keunggulan teknis S-100 dibandingkan S-57 yang sudah dibekukan sejak tahun 2000?`
+      },
+      {
+        id: 21, part: 5, title: `Keunggulan S-100, Produk S-1xx, & Jadwal IMO`, dur: `5 menit`,
+        points: [
+          { k: `Multi-Format & 4D`, v: `Mendukung vektor, grid, citra, dan deret waktu (x, y, z, t) dalam format ISO 8211, GML, dan HDF5.` },
+          { k: `Jadwal & Uji Teluk Jakarta`, v: `Sukarela 1 Jan 2026; Wajib 1 Jan 2029 (Dual-Fuel). Pushidrosal menguji S-100 di Teluk Jakarta (Sep 2026).` }
+        ],
+        narration: `Berbeda dari S-57 yang statis dan hanya vektor, S-100 memungkinkan integrasi S-101 (ENC baru) dengan S-102 (grid batimetri), S-104 (pasang surut), dan S-111 (arus permukaan) untuk menghasilkan kedalaman dinamis real-time. IMO mengadopsi MSC.530(106) sehingga ECDIS S-100 boleh dipasang sejak 1 Januari 2026 dan wajib bagi instalasi baru mulai 1 Januari 2029 dalam mode Dual-Fuel (membaca S-57 dan S-101 sekaligus). Pushidrosal telah melaksanakan uji laut S-100 di Teluk Jakarta pada September 2026.`,
+        transition: `Mari kita lihat susunan bagian-bagian teknis di dalam dokumen S-100.`
+      },
+      {
+        id: 22, part: 5, title: `Muatan Dokumen S-100 (Part 1–18)`, dur: `4 menit`,
+        points: [
+          { k: `Profil ISO 191xx`, v: `Part 1 Conceptual Schema (19103), Part 3 GFM (19109), Part 4 Metadata (19115), Part 8 Grid (19123).` },
+          { k: `Portrayal & Proteksi`, v: `Part 9/9a Portrayal Lua, Part 10a/b/c (8211/GML/HDF5), Part 15 Enkripsi, Part 17 Exchange Catalogue.` }
+        ],
+        narration: `Setiap bagian dokumen S-100 merupakan profil dari standar ISO tertentu—mulai dari Part 1 bahasa skema konseptual, Part 2 registri, Part 8 citra & data grid, Part 9a penggambaran berbasis skrip Lua, Part 10 format pengodean (8211, GML, HDF5), hingga Part 15 keamanan dan Part 17 katalog pertukaran. Edisi terbarunya mencapai versi 5.2.1.`,
+        transition: `Kita rangkum seluruh perjalanan dari S-4 hingga S-100 dan tutup dengan penugasan.`
+      },
+      {
+        id: 23, part: 5, title: `Rangkuman & Penugasan Praktikum`, dur: `2 menit`,
+        points: [
+          { k: `Enam Pilar IHO`, v: `S-4 kertas, S-23/S-130 nama & batas laut, S-52 layar, S-57 data, S-65 produksi, S-100 kerangka 4D.` },
+          { k: `Praktikum Berikutnya`, v: `Unduh S-23 Sheet 3 dan Object Catalogue S-57 dari laman resmi IHO.` }
+        ],
+        narration: `Ringkasnya, S-4 mengatur peta kertas, S-23 mengatur nama dan batas laut, S-52 mengatur tampilan ECDIS, S-57 mengatur model data digital, S-65 memandu produksi ENC, dan S-100 menjadi fondasi generasi berikutnya. Sebagai tugas, kerjakan latihan evaluasi dan siapkan S-23 Sheet 3 serta Object Catalogue S-57 untuk praktikum berikutnya.`,
+        transition: `Selesai! Gunakan panel latihan di bawah untuk menguji pemahaman Anda.`
+      }
+    ];
+
+    /* =========================================================================
+       2. GLOBAL APP STATE & PERSISTENCE
+    ========================================================================= */
+    const appState = {
+      activeSlideByPart: { 1: 1, 2: 7, 3: 10, 4: 17, 5: 20 },
+      completedSlides: [],
+      s23Sheet: `sheet3`,
+      s23SelectedId: `48n`,
+      s52Palette: `day`,
+      s52SafetyContour: 10,
+      s52SymbolStyle: `simplified`,
+      s52TSS: true,
+      s57Topology: 2,
+      s57Object: `DEPARE`,
+      s65Producer: `ID`,
+      s65Purpose: `3`,
+      s65Unique: `00069`,
+      s100Layers: { s102: true, s104: true, s111: true },
+      s100Tide: 1.2,
+      s100Draft: 11.5,
+      s100Current: 2.4,
+      quizAnswers: {}
+    };
+
+    function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        window.notebookAppApi.setAppState(appState).catch(() => {});
+      }
+    }
+
+    function updateProgressUI() {
+      const count = appState.completedSlides.length;
+      const pct = Math.round((count / 23) * 100);
+      const lbl = document.getElementById(`progress-label`);
+      const fill = document.getElementById(`progress-fill`);
+      if (lbl) lbl.textContent = `Progres Slide: ${count} / 23 Selesai (${pct}%)`;
+      if (fill) fill.style.width = `${pct}%`;
+    }
+
+    /* =========================================================================
+       3. SLIDE DECK RENDERER (PARTS 1–5)
+    ========================================================================= */
+    function renderSlideDeck(partNum) {
+      const host = document.getElementById(`deck-part-${partNum}`);
+      if (!host) return;
+      const partSlides = SLIDES_DATA.filter(s => s.part === partNum);
+      if (!partSlides.length) return;
+
+      const activeId = appState.activeSlideByPart[partNum] || partSlides[0].id;
+      const activeSlide = partSlides.find(s => s.id === activeId) || partSlides[0];
+      const isDone = appState.completedSlides.includes(activeSlide.id);
+
+      const listHtml = partSlides.map(s => {
+        const activeCls = s.id === activeSlide.id ? `active` : ``;
+        const doneCls = appState.completedSlides.includes(s.id) ? `done` : ``;
+        return `
+          <button type="button" class="slide-btn ${activeCls} ${doneCls}" onclick="selectSlide(${partNum}, ${s.id})">
+            <span class="slide-num">S${s.id}</span>
+            <span class="slide-btn-title">${s.title}</span>
+            <span class="slide-dur">${s.dur}</span>
+          </button>`;
+      }).join(``);
+
+      const pointsHtml = activeSlide.points.map(p => `
+        <div class="slide-point-item">
+          <strong>${p.k}</strong>
+          <span>${p.v}</span>
+        </div>`).join(``);
+
+      const curIdx = partSlides.findIndex(s => s.id === activeSlide.id);
+      const prevId = curIdx > 0 ? partSlides[curIdx - 1].id : null;
+      const nextId = curIdx < partSlides.length - 1 ? partSlides[curIdx + 1].id : null;
+
+      host.innerHTML = `
+        <div class="slide-list" role="tablist" aria-label="Daftar Slide Bagian ${partNum}">${listHtml}</div>
+        <article class="slide-viewer" aria-live="polite">
+          <div class="slide-viewer-head">
+            <div>
+              <span class="dossier-meta">SLIDE ${activeSlide.id} DARI 23 &middot; ESTIMASI ${activeSlide.dur.toUpperCase()}</span>
+              <h3 class="slide-viewer-title">${activeSlide.title}</h3>
+            </div>
+            <button type="button" class="btn ${isDone ? `btn-gold` : `btn-secondary`}" onclick="toggleSlideComplete(${partNum}, ${activeSlide.id})">
+              ${isDone ? `Selesai Dipelajari` : `Tandai Selesai`}
+            </button>
+          </div>
+          <div class="slide-points">${pointsHtml}</div>
+          <div class="narration-box">
+            <div class="narration-label">Naskah Narasi Pengajaran</div>
+            <p class="narration-text">${activeSlide.narration}</p>
+          </div>
+          <div class="transition-line"><strong>Kalimat Transisi:</strong> ${activeSlide.transition}</div>
+          <div class="slide-actions">
+            <button type="button" class="btn btn-secondary" ${prevId ? `onclick="selectSlide(${partNum}, ${prevId})"` : `disabled`}>&larr; Slide Sebelumnya</button>
+            <button type="button" class="btn btn-primary" ${nextId ? `onclick="selectSlide(${partNum}, ${nextId})"` : `disabled`}>Slide Berikutnya &rarr;</button>
+          </div>
+        </article>`;
+    }
+
+    function selectSlide(partNum, slideId) {
+      appState.activeSlideByPart[partNum] = slideId;
+      renderSlideDeck(partNum);
+      persistState();
+    }
+
+    function toggleSlideComplete(partNum, slideId) {
+      const idx = appState.completedSlides.indexOf(slideId);
+      if (idx === -1) {
+        appState.completedSlides.push(slideId);
+      } else {
+        appState.completedSlides.splice(idx, 1);
+      }
+      renderSlideDeck(partNum);
+      updateProgressUI();
+      persistState();
+    }
+
+    /* =========================================================================
+       4. INTERACTIVE LAB 1: S-23 LEAFLET VECTOR MAP (NO TILE LAYER)
+    ========================================================================= */
+    const S23_SEAS = {
+      sheet3: [
+        { id: `48a`, code: `48(a)`, name: `Laut Sulu (Sulu Sea)`, lat: 8.5, lng: 120.5, poly: [[11.5,117],[11.8,122.5],[6.5,122.8],[5.5,118.5]], desc: `Bagian utara gugus 48 antara Palawan, Kepulauan Sulu, dan Sabah; batas hidrografi S-23 menghubungkan titik-titik tanjung dan gugus pulau.` },
+        { id: `48b`, code: `48(b)`, name: `Laut Sulawesi (Celebes Sea)`, lat: 3.3, lng: 122.0, poly: [[5.6,118.8],[5.5,125.5],[1.2,125.0],[1.0,118.2]], desc: `Terletak antara Kalimantan Timur, Sulawesi Utara, Mindanao, dan Kepulauan Sulu.` },
+        { id: `48c`, code: `48(c)`, name: `Laut Maluku (Molukka Sea)`, lat: 0.2, lng: 126.2, poly: [[2.5,125.0],[2.2,127.8],[-1.8,127.5],[-1.5,124.2]], desc: `Memisahkan lengan timur Sulawesi dengan Kepulauan Halmahera dan Morotai.` },
+        { id: `48f`, code: `48(f)`, name: `Laut Seram (Ceram Sea)`, lat: -2.6, lng: 129.0, poly: [[-1.3,127.0],[-1.5,132.2],[-3.5,131.5],[-3.3,126.8]], desc: `Berada di utara Pulau Seram dan Buru hingga kepala burung Papua.` },
+        { id: `48g`, code: `48(g)`, name: `Laut Banda (Banda Sea)`, lat: -5.5, lng: 128.0, poly: [[-3.6,125.0],[-3.8,132.0],[-7.8,131.5],[-7.5,124.5]], desc: `Laut dalam di Kepulauan Maluku yang dibatasi gugus Buru, Seram, Kai, Tanimbar, hingga Timor.` },
+        { id: `48h`, code: `48(h)`, name: `Laut Arafura (Arafura Sea)`, lat: -8.5, lng: 136.0, poly: [[-5.5,132.8],[-5.5,140.5],[-11.0,141.0],[-10.5,133.0]], desc: `Perairan paparan dangkal antara selatan Papua, Kepulauan Aru, dan pantai utara Australia.` },
+        { id: `48i`, code: `48(i)`, name: `Laut Timor (Timor Sea)`, lat: -10.6, lng: 127.5, poly: [[-8.6,125.0],[-8.5,131.0],[-12.5,130.5],[-12.5,124.0]], desc: `Terletak di selatan Pulau Timor menuju pesisir barat laut Australia.` },
+        { id: `48j`, code: `48(j)`, name: `Laut Flores (Flores Sea)`, lat: -7.1, lng: 120.8, poly: [[-5.7,117.5],[-5.7,123.5],[-8.3,123.2],[-8.3,117.5]], desc: `Berada di antara selatan Sulawesi serta gugus pulau Sumbawa dan Flores.` },
+        { id: `48l`, code: `48(l)`, name: `Laut Bali (Bali Sea)`, lat: -7.6, lng: 115.6, poly: [[-6.8,114.2],[-6.8,117.5],[-8.4,117.5],[-8.4,114.3]], desc: `Di sebelah utara Pulau Bali dan Lombok hingga batas selatan Laut Jawa dan Makassar.` },
+        { id: `48n`, code: `48(n)`, name: `Laut Jawa (Java Sea)`, lat: -5.2, lng: 110.5, poly: [[-3.3,106.0],[-3.5,115.0],[-7.0,114.5],[-6.5,105.8]], desc: `Dibatasi di utara oleh pantai selatan Kalimantan antara Tanjung Puting dan Tanjung Selatan, di selatan oleh pantai utara Jawa.` },
+        { id: `48o`, code: `48(o)`, name: `Laut Sawu (Savu Sea)`, lat: -9.5, lng: 122.0, poly: [[-8.5,119.8],[-8.5,124.5],[-10.6,123.8],[-10.5,119.5]], desc: `Dikelilingi oleh Pulau Flores, Sumba, Sawu, Rote, dan Timor bagian barat.` },
+        { id: `46a`, code: `46(a)`, name: `Selat Malaka & Singapura`, lat: 2.8, lng: 101.2, poly: [[5.8,95.5],[5.5,99.5],[1.1,104.4],[0.8,103.4]], desc: `Jalur pelayaran utama antara Semenanjung Malaya dan Pulau Sumatra menuju Laut Cina Selatan.` },
+        { id: `49`, code: `49 / ZEE RI`, name: `Laut Cina Selatan & Laut Natuna Utara`, lat: 4.8, lng: 108.5, poly: [[1.2,104.5],[7.5,105.0],[7.5,112.0],[1.5,110.0]], desc: `Dalam S-23 (1953) berlabel No. 49 (South China Sea). Peta NKRI 2017 memberi nama Laut Natuna Utara untuk ZEE Indonesia di utara Kepulauan Natuna.` },
+        { id: `45`, code: `45`, name: `Samudra Hindia (Indian Ocean)`, lat: -10.5, lng: 104.0, poly: [[-6.0,95.0],[-9.0,115.0],[-13.5,114.0],[-12.5,95.0]], desc: `Samudra Hindia membentang di barat dan selatan busur pulau Sumatra, Jawa, hingga Nusa Tenggara.` }
+      ],
+      sheet1: [
+        { id: `g48`, code: `48`, name: `East Indian Archipelago`, lat: -3.0, lng: 120.0, poly: [[7,105],[7,138],[-11,138],[-11,105]], desc: `Kawasan perairan kepulauan Indonesia dan sekitarnya yang dipecah rinci pada Sheet 3.` },
+        { id: `g45`, code: `45`, name: `Indian Ocean`, lat: -18.0, lng: 78.0, poly: [[10,45],[10,115],[-40,115],[-40,45]], desc: `Samudra Hindia pada peta indeks dunia Sheet 1.` },
+        { id: `g49`, code: `49`, name: `South China Sea (Natuna Utara di ZEE RI)`, lat: 12.0, lng: 114.0, poly: [[1,104],[23,104],[23,121],[1,121]], desc: `Laut Cina Selatan pada Sheet 1 S-23 (1953).` },
+        { id: `g57`, code: `57`, name: `North Pacific Ocean`, lat: 24.0, lng: 145.0, poly: [[0,122],[45,122],[45,175],[0,175]], desc: `Samudra Pasifik Utara yang berbatasan langsung dengan perairan timur Nusantara.` }
+      ]
+    };
+
+    let s23Map = null;
+    let s23OverlayGroup = null;
+
+    function initS23Map() {
+      const mapEl = document.getElementById(`s23-map`);
+      if (!mapEl || typeof L === `undefined`) return;
+
+      s23Map = L.map(`s23-map`, {
+        center: [-2.5, 118.0],
+        zoom: 4,
+        minZoom: 2,
+        maxZoom: 7,
+        scrollWheelZoom: false
+      });
+      s23Map.attributionControl.addAttribution(`Geometri: Natural Earth (domain publik) &bull; Rujukan S-23 Ed. 3 (1953)`);
+
+      const landColor = getComputedStyle(document.documentElement).getPropertyValue(`--map-land`).trim();
+      const borderColor = getComputedStyle(document.documentElement).getPropertyValue(`--map-border`).trim();
+
+      fetch(`https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json`)
+        .then(r => r.json())
+        .then(topo => {
+          const geo = topojson.feature(topo, topo.objects.countries);
+          L.geoJSON(geo, {
+            style: {
+              fillColor: landColor,
+              fillOpacity: 1,
+              color: borderColor,
+              weight: 0.8
+            }
+          }).addTo(s23Map);
+          s23OverlayGroup = L.layerGroup().addTo(s23Map);
+          renderS23Overlays();
+          s23Map.invalidateSize();
+        })
+        .catch(() => {
+          s23OverlayGroup = L.layerGroup().addTo(s23Map);
+          renderS23Overlays();
+        });
+    }
+
+    function switchS23Sheet(sheetKey) {
+      appState.s23Sheet = sheetKey;
+      const b3 = document.getElementById(`btn-sheet-3`);
+      const b1 = document.getElementById(`btn-sheet-1`);
+      if (b3) b3.classList.toggle(`active-toggle`, sheetKey === `sheet3`);
+      if (b1) b1.classList.toggle(`active-toggle`, sheetKey === `sheet1`);
+
+      const list = S23_SEAS[sheetKey];
+      appState.s23SelectedId = list[0].id;
+      if (s23Map) {
+        if (sheetKey === `sheet3`) {
+          s23Map.setView([-2.5, 118.0], 4);
+        } else {
+          s23Map.setView([2.0, 110.0], 2);
+        }
+      }
+      renderS23Overlays();
+      persistState();
+    }
+
+    function selectS23Sea(seaId) {
+      appState.s23SelectedId = seaId;
+      renderS23Overlays();
+      persistState();
+    }
+
+    function renderS23Overlays() {
+      const list = S23_SEAS[appState.s23Sheet] || S23_SEAS.sheet3;
+      const selected = list.find(x => x.id === appState.s23SelectedId) || list[0];
+
+      const chipsEl = document.getElementById(`s23-chips`);
+      if (chipsEl) {
+        chipsEl.innerHTML = list.map(s => `
+          <button type="button" class="sea-chip ${s.id === selected.id ? `active` : ``}" onclick="selectS23Sea('${s.id}')">
+            ${s.code} ${s.name.split(` (`)[0]}
+          </button>`).join(``);
+      }
+
+      const codeEl = document.getElementById(`s23-code`);
+      const nameEl = document.getElementById(`s23-name`);
+      const descEl = document.getElementById(`s23-desc`);
+      if (codeEl) codeEl.textContent = selected.code;
+      if (nameEl) nameEl.textContent = selected.name;
+      if (descEl) descEl.textContent = selected.desc;
+
+      if (s23OverlayGroup && typeof L !== `undefined`) {
+        s23OverlayGroup.clearLayers();
+        const cs = getComputedStyle(document.documentElement);
+        const c1 = cs.getPropertyValue(`--data-1`).trim();
+        const c2 = cs.getPropertyValue(`--data-2`).trim();
+        const surfaceLow = cs.getPropertyValue(`--surface-container-low`).trim();
+
+        list.forEach(item => {
+          const isSel = item.id === selected.id;
+          const poly = L.polygon(item.poly, {
+            color: isSel ? c2 : c1,
+            weight: isSel ? 2.5 : 1.2,
+            dashArray: isSel ? null : `4 4`,
+            fillColor: isSel ? c2 : c1,
+            fillOpacity: isSel ? 0.25 : 0.08
+          }).on(`click`, () => selectS23Sea(item.id));
+          poly.addTo(s23OverlayGroup);
+
+          L.circleMarker([item.lat, item.lng], {
+            radius: isSel ? 7 : 5,
+            color: isSel ? c2 : c1,
+            fillColor: isSel ? c2 : surfaceLow,
+            fillOpacity: 1,
+            weight: 2
+          }).bindTooltip(`${item.code}: ${item.name}`).on(`click`, () => selectS23Sea(item.id)).addTo(s23OverlayGroup);
+        });
+      }
+    }
+
+    /* =========================================================================
+       5. INTERACTIVE LAB 2: S-52 ECDIS DISPLAY SIMULATOR
+    ========================================================================= */
+    const S52_CIE_TOKENS = {
+      day: [
+        { token: `DEPDW`, desc: `Deep Water (> Kontur Aman)`, cie: `(0.28, 0.31, 80)`, swatch: `var(--ecdis-day-depdw)` },
+        { token: `DEPMS`, desc: `Medium Shallow (2 m – Kontur Aman)`, cie: `(0.24, 0.26, 55)`, swatch: `var(--ecdis-day-depms)` },
+        { token: `DEPVS`, desc: `Very Shallow (< 2 m)`, cie: `(0.21, 0.23, 38)`, swatch: `var(--ecdis-day-depvs)` },
+        { token: `LANDA`, desc: `Daratan (LNDARE)`, cie: `(0.38, 0.39, 65)`, swatch: `var(--ecdis-day-land)` }
+      ],
+      dusk: [
+        { token: `DEPDW`, desc: `Deep Water (> Kontur Aman)`, cie: `(0.23, 0.25, 14)`, swatch: `var(--ecdis-dusk-depdw)` },
+        { token: `DEPMS`, desc: `Medium Shallow (2 m – Kontur Aman)`, cie: `(0.20, 0.23, 22)`, swatch: `var(--ecdis-dusk-depms)` },
+        { token: `DEPVS`, desc: `Very Shallow (< 2 m)`, cie: `(0.19, 0.22, 30)`, swatch: `var(--ecdis-dusk-depvs)` },
+        { token: `LANDA`, desc: `Daratan (LNDARE)`, cie: `(0.36, 0.37, 25)`, swatch: `var(--ecdis-dusk-land)` }
+      ],
+      night: [
+        { token: `DEPDW`, desc: `Deep Water (> Kontur Aman)`, cie: `(0.21, 0.22, 2.5)`, swatch: `var(--ecdis-night-depdw)` },
+        { token: `DEPMS`, desc: `Medium Shallow (2 m – Kontur Aman)`, cie: `(0.19, 0.22, 6.0)`, swatch: `var(--ecdis-night-depms)` },
+        { token: `DEPVS`, desc: `Very Shallow (< 2 m)`, cie: `(0.18, 0.21, 9.5)`, swatch: `var(--ecdis-night-depvs)` },
+        { token: `LANDA`, desc: `Daratan (LNDARE)`, cie: `(0.35, 0.36, 5.0)`, swatch: `var(--ecdis-night-land)` }
+      ]
+    };
+
+    function setS52Palette(pal) {
+      appState.s52Palette = pal;
+      [`day`, `dusk`, `night`].forEach(p => {
+        const el = document.getElementById(`pal-${p}`);
+        if (el) el.classList.toggle(`active-toggle`, p === pal);
+      });
+      renderS52Simulator();
+      persistState();
+    }
+
+    function syncSafetyContourSlider(val) {
+      const num = document.getElementById(`s52-sc-num`);
+      if (num) num.value = val;
+      appState.s52SafetyContour = Number(val);
+      renderS52Simulator();
+      persistState();
+    }
+
+    function syncSafetyContourNumber(val) {
+      const v = Math.max(5, Math.min(30, Number(val) || 10));
+      const slider = document.getElementById(`s52-sc-slider`);
+      if (slider) slider.value = v;
+      appState.s52SafetyContour = v;
+      renderS52Simulator();
+      persistState();
+    }
+
+    function setS52SymbolStyle(style) {
+      appState.s52SymbolStyle = style;
+      const simBtn = document.getElementById(`sym-simplified`);
+      const papBtn = document.getElementById(`sym-paper`);
+      if (simBtn) simBtn.classList.toggle(`active-toggle`, style === `simplified`);
+      if (papBtn) papBtn.classList.toggle(`active-toggle`, style === `paper`);
+      renderS52Simulator();
+      persistState();
+    }
+
+    function toggleS52TSS() {
+      appState.s52TSS = !appState.s52TSS;
+      const btn = document.getElementById(`btn-tss-toggle`);
+      if (btn) {
+        btn.classList.toggle(`active-toggle`, appState.s52TSS);
+        btn.textContent = appState.s52TSS ? `TSS ALKI: AKTIF` : `TSS ALKI: NONAKTIF`;
+      }
+      renderS52Simulator();
+      persistState();
+    }
+
+    function renderS52Simulator() {
+      const p = appState.s52Palette;
+      const sc = appState.s52SafetyContour;
+      const sym = appState.s52SymbolStyle;
+
+      const modeEl = document.getElementById(`ecdis-mode-readout`);
+      const scEl = document.getElementById(`ecdis-sc-readout`);
+      const scVal = document.getElementById(`s52-sc-val`);
+      if (modeEl) modeEl.textContent = `PALET: ${p.toUpperCase()} (CIE CALIBRATED)`;
+      if (scEl) scEl.textContent = `SAFETY CONTOUR: ${sc} m`;
+      if (scVal) scVal.textContent = `${sc} m`;
+
+      const cDeep = `var(--ecdis-${p}-depdw)`;
+      const cMed = `var(--ecdis-${p}-depms)`;
+      const cShallow = `var(--ecdis-${p}-depvs)`;
+      const cLand = `var(--ecdis-${p}-land)`;
+      const cText = `var(--ecdis-${p}-text)`;
+      const cContour = `var(--ecdis-${p}-contour)`;
+      const cDanger = `var(--ecdis-${p}-danger)`;
+      const cTSS = `var(--ecdis-${p}-tss)`;
+
+      // Determine depth band fills dynamically against Safety Contour
+      const fillBand5_10 = sc >= 10 ? cMed : cDeep;
+      const fillBand10_20 = sc >= 20 ? cMed : cDeep;
+      const fillBand20_30 = sc >= 30 ? cMed : cDeep;
+
+      const tssSvg = appState.s52TSS ? `
+        <g opacity="0.9">
+          <rect x="270" y="95" width="120" height="170" fill="none" stroke="${cTSS}" stroke-width="2" stroke-dasharray="6 4"/>
+          <rect x="323" y="100" width="14" height="160" fill="${cTSS}" opacity="0.35"/>
+          <path d="M 295 235 L 295 125 M 287 140 L 295 122 L 303 140" fill="none" stroke="${cTSS}" stroke-width="2.5"/>
+          <path d="M 365 125 L 365 235 M 357 220 L 365 238 L 373 220" fill="none" stroke="${cTSS}" stroke-width="2.5"/>
+          <text x="330" y="88" text-anchor="middle" fill="${cTSS}" font-family="Geist Mono, monospace" font-size="11" font-weight="600">TSS SELAT SUNDA (ALKI I)</text>
+        </g>` : ``;
+
+      const buoyMarkup = sym === `simplified`
+        ? `<circle cx="245" cy="185" r="8" fill="${cDanger}" stroke="${cText}" stroke-width="1.5"/><circle cx="245" cy="185" r="2.5" fill="${cText}"/>`
+        : `<path d="M240,192 L250,192 L247,178 L243,178 Z" fill="${cDanger}" stroke="${cText}" stroke-width="1.2"/><circle cx="245" cy="173" r="3" fill="${cDanger}"/>`;
+
+      const lightMarkup = sym === `simplified`
+        ? `<polygon points="150,220 156,232 144,232" fill="${cTSS}" stroke="${cText}" stroke-width="1.2"/><path d="M150,220 L165,205 L170,210 Z" fill="${cTSS}"/>`
+        : `<circle cx="150" cy="226" r="4" fill="${cText}"/><path d="M150,226 L166,204 L173,212 Z" fill="${cTSS}"/>`;
+
+      const svg = document.getElementById(`ecdis-svg`);
+      if (svg) {
+        svg.innerHTML = `
+          <rect x="0" y="0" width="640" height="360" fill="${cDeep}"/>
+          <!-- Depth Zones -->
+          <polygon points="0,0 265,0 240,140 220,270 190,360 0,360" fill="${fillBand20_30}"/>
+          <polygon points="0,0 215,0 195,140 175,270 145,360 0,360" fill="${fillBand10_20}"/>
+          <polygon points="0,0 168,0 152,150 132,275 110,360 0,360" fill="${fillBand5_10}"/>
+          <polygon points="0,0 120,0 105,155 88,280 72,360 0,360" fill="${cShallow}"/>
+          <!-- Land Area (Sumatra & Jawa Schematic) -->
+          <polygon points="0,0 82,0 68,160 55,280 42,360 0,360" fill="${cLand}" stroke="${cText}" stroke-width="1.5"/>
+          <polygon points="540,0 640,0 640,360 520,360 555,210" fill="${cLand}" stroke="${cText}" stroke-width="1.5"/>
+          <!-- East Shallow Bank -->
+          <polygon points="540,0 640,0 640,360 470,360 495,210 505,80" fill="${fillBand10_20}" opacity="0.85"/>
+
+          <!-- Safety Contour Emphasized Line -->
+          <path d="M ${sc >= 20 ? `215,0 195,140 175,270 145,360` : sc >= 10 ? `168,0 152,150 132,275 110,360` : `120,0 105,155 88,280 72,360`}"
+                fill="none" stroke="${cContour}" stroke-width="${sc >= 15 ? 3.5 : 2.5}"/>
+
+          ${tssSvg}
+
+          <!-- Spot Soundings -->
+          <text x="135" y="130" fill="${cText}" font-family="Geist Mono, monospace" font-size="12" font-weight="${sc >= 10 ? 700 : 400}">8.4</text>
+          <text x="190" y="180" fill="${cText}" font-family="Geist Mono, monospace" font-size="12" font-weight="${sc >= 15 ? 700 : 400}">14.2</text>
+          <text x="330" y="180" fill="${cText}" font-family="Geist Mono, monospace" font-size="12">34.5</text>
+          <text x="455" y="210" fill="${cText}" font-family="Geist Mono, monospace" font-size="12" font-weight="${sc >= 20 ? 700 : 400}">18.0</text>
+
+          <!-- Isolated Danger (Wreck 13m) -->
+          <g transform="translate(230, 120)">
+            <circle cx="0" cy="0" r="10" fill="none" stroke="${cDanger}" stroke-width="1.5" stroke-dasharray="2 2"/>
+            <text x="0" y="4" text-anchor="middle" fill="${cDanger}" font-family="Geist Mono, monospace" font-size="11" font-weight="700">Wk 13</text>
+          </g>
+
+          <!-- Buoy & Light -->
+          ${buoyMarkup}
+          ${lightMarkup}
+
+          <!-- Own Ship Heading & Planned Route -->
+          <line x1="295" y1="295" x2="295" y2="115" stroke="${cDanger}" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <polygon points="295,278 302,300 288,300" fill="${cText}" stroke="${cContour}" stroke-width="1.5"/>
+
+          <!-- Labels -->
+          <text x="32" y="185" fill="${cText}" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" transform="rotate(-90 32 185)">SUMATRA</text>
+          <text x="595" y="185" fill="${cText}" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" transform="rotate(-90 595 185)">JAWA</text>
+        `;
+      }
+
+      // Alarm logic based on Safety Contour vs Channel/Wreck
+      const alarmBox = document.getElementById(`ecdis-alarm-box`);
+      const alarmText = document.getElementById(`ecdis-alarm-text`);
+      if (alarmBox && alarmText) {
+        if (sc >= 15) {
+          alarmBox.className = `ecdis-alert-bar ecdis-alert-warn`;
+          alarmText.textContent = `PERINGATAN KONTUR AMAN (${sc} m): Kerangka kapal (Wk 13 m) & area 14.2 m kini berstatus bahaya dangkal!`;
+        } else {
+          alarmBox.className = `ecdis-alert-bar ecdis-alert-safe`;
+          alarmText.textContent = `Rute aman pada TSS: Kedalaman alur utama (34.5 m) melampaui kontur aman ${sc} m.`;
+        }
+      }
+
+      // Update CIE table
+      const tbody = document.getElementById(`s52-cie-tbody`);
+      if (tbody) {
+        tbody.innerHTML = S52_CIE_TOKENS[p].map(row => `
+          <tr>
+            <td class="mono" style="font-weight:700;">
+              <span style="display:inline-block;width:12px;height:12px;background:${row.swatch};border:1px solid var(--outline);vertical-align:middle;margin-right:6px;"></span>
+              ${row.token}
+            </td>
+            <td>${row.desc}</td>
+            <td class="mono">${row.cie}</td>
+          </tr>`).join(``);
+      }
+    }
+
+    /* =========================================================================
+       6. INTERACTIVE LAB 3: S-57 TOPOLOGY & OBJECT MODEL
+    ========================================================================= */
+    const S57_TOPO_INFO = {
+      1: {
+        name: `Cartographic Spaghetti (CS &bull; DSTR = 1)`,
+        summary: `Simpul terisolasi dan tepi tanpa relasi topologis. Garis batas antara Daratan (LNDARE) dan Kedalaman (DEPARE) disimpan dua kali secara terpisah—rentan celah (sliver) dan tidak efisien.`
+      },
+      2: {
+        name: `Chain-Node (CN &bull; DSTR = 2) &mdash; Dipakai ENC`,
+        summary: `Setiap tepi (edge) wajib terhubung ke simpul awal & akhir (connected node). Garis pantai dipakai bersama oleh LNDARE dan DEPARE tanpa duplikasi geometri, tanpa beban membangun struktur Face penuh.`
+      },
+      3: {
+        name: `Planar Graph (PG &bull; DSTR = 3)`,
+        summary: `Seperti Chain-Node, namun tepi dilarang keras saling memotong. Setiap perpotongan wajib membentuk simpul terhubung baru.`
+      },
+      4: {
+        name: `Full Topology (FT &bull; DSTR = 4)`,
+        summary: `Muka (Face 2D) menutup seluruh dataset tanpa celah. Setiap tepi mencatat referensi muka di sisi kiri dan kanannya untuk analisis spasial lengkap.`
+      }
+    };
+
+    const S57_OBJECTS = {
+      DEPARE: {
+        type: `Geo Feature (Area &bull; Group 1 Skin of the Earth)`,
+        code: `DEPARE (Kode 42)`,
+        attrs: `DRVAL1 (kedalaman min), DRVAL2 (kedalaman maks), QUASOU`,
+        spatial: `Area (berbagi Edge garis pantai/kontur pada topologi Chain-Node)`,
+        note: `Wajib menutup wilayah perairan bersama LNDARE/DRGARE tanpa tumpang tindih atau celah.`
+      },
+      LIGHTS: {
+        type: `Geo Feature (Point)`,
+        code: `LIGHTS (Kode 75)`,
+        attrs: `COLOUR (warna cahaya), LITCHR (karakter), SIGPER (periode), VALNMR (jarak tampak)`,
+        spatial: `Isolated Node (0D) menumpang pada struktur menara`,
+        note: `Dihubungkan dengan menara suar (LNDMRK) menggunakan objek Collection C_AGGR.`
+      },
+      BOYLAT: {
+        type: `Geo Feature (Point)`,
+        code: `BOYLAT (Kode 17)`,
+        attrs: `CATLAM (lateral mark), BOYSHP (bentuk), COLOUR, TOPMRK`,
+        spatial: `Isolated Node (0D)`,
+        note: `S-52 membaca atribut CATLAM & COLOUR untuk memilih simbol pelampung merah atau hijau.`
+      },
+      M_QUAL: {
+        type: `Meta Feature (Area)`,
+        code: `M_QUAL (Kode 308)`,
+        attrs: `CATZOC (Category Zone of Confidence A1, A2, B, C, D, U), SOUACC`,
+        spatial: `Area poligon batas survei`,
+        note: `Menyimpan informasi keandalan data survei hidrografi bagi navigator.`
+      },
+      C_AGGR: {
+        type: `Collection Feature`,
+        code: `C_AGGR (Kode 400)`,
+        attrs: `OBJNAM, NINFOM`,
+        spatial: `Tidak memiliki geometri sendiri; berisi pointer LNAM ke fitur anggota`,
+        note: `Mengelompokkan beberapa objek fitur menjadi satu kesatuan sistem (misalnya suar + menara + rambu).`
+      },
+      TEXTS: {
+        type: `Cartographic Feature`,
+        code: `$TEXTS (Kode 502)`,
+        attrs: `$CHARS, $JUSTH, $TINTS`,
+        spatial: `Titik penempatan label`,
+        note: `Menyimpan instruksi penempatan teks kartografis (catatan: tidak dipakai dalam Spesifikasi Produk ENC standar).`
+      }
+    };
+
+    function setS57Topology(level) {
+      appState.s57Topology = level;
+      [1, 2, 3, 4].forEach(l => {
+        const b = document.getElementById(`topo-${l}`);
+        if (b) b.classList.toggle(`active-toggle`, l === level);
+      });
+      renderS57Topology();
+      persistState();
+    }
+
+    function renderS57Topology() {
+      const lvl = appState.s57Topology;
+      const svg = document.getElementById(`s57-topo-svg`);
+      const sum = document.getElementById(`s57-topo-summary`);
+      const cs = getComputedStyle(document.documentElement);
+      const c1 = cs.getPropertyValue(`--data-1`).trim();
+      const c2 = cs.getPropertyValue(`--data-2`).trim();
+      const c3 = cs.getPropertyValue(`--data-3`).trim();
+      const c4 = cs.getPropertyValue(`--data-4`).trim();
+
+      if (sum) {
+        const info = S57_TOPO_INFO[lvl];
+        sum.innerHTML = `<strong>${info.name}:</strong> ${info.summary}`;
+      }
+      if (!svg) return;
+
+      let inner = ``;
+      if (lvl === 1) {
+        inner = `
+          <rect x="40" y="45" width="210" height="185" fill="none" stroke="${c2}" stroke-width="2.5"/>
+          <rect x="262" y="45" width="240" height="185" fill="none" stroke="${c1}" stroke-width="2.5"/>
+          <text x="145" y="135" text-anchor="middle" fill="${c2}" font-family="Geist Mono, monospace" font-size="13" font-weight="700">LNDARE (Edge sendiri)</text>
+          <text x="382" y="135" text-anchor="middle" fill="${c1}" font-family="Geist Mono, monospace" font-size="13" font-weight="700">DEPARE (Edge sendiri)</text>
+          <text x="256" y="255" text-anchor="middle" fill="${c4}" font-family="Geist Mono, monospace" font-size="11">Duplikasi batas &amp; celah antarpoligon</text>
+        `;
+      } else if (lvl === 2) {
+        inner = `
+          <rect x="45" y="45" width="230" height="185" fill="none" stroke="${c2}" stroke-width="2"/>
+          <rect x="275" y="45" width="240" height="185" fill="none" stroke="${c1}" stroke-width="2"/>
+          <line x1="275" y1="45" x2="275" y2="230" stroke="${c3}" stroke-width="4.5"/>
+          <circle cx="275" cy="45" r="7" fill="${c3}"/>
+          <circle cx="275" cy="230" r="7" fill="${c3}"/>
+          <circle cx="45" cy="45" r="5" fill="${c2}"/>
+          <circle cx="515" cy="230" r="5" fill="${c1}"/>
+          <text x="160" y="135" text-anchor="middle" fill="${c2}" font-family="Geist Mono, monospace" font-size="13" font-weight="700">LNDARE</text>
+          <text x="395" y="135" text-anchor="middle" fill="${c1}" font-family="Geist Mono, monospace" font-size="13" font-weight="700">DEPARE</text>
+          <text x="275" y="28" text-anchor="middle" fill="${c3}" font-family="Geist Mono, monospace" font-size="11" font-weight="700">Connected Node &amp; Shared Edge (COALNE)</text>
+        `;
+      } else if (lvl === 3) {
+        inner = `
+          <polygon points="50,45 275,45 275,230 50,230" fill="none" stroke="${c2}" stroke-width="2"/>
+          <polygon points="275,45 510,45 510,230 275,230" fill="none" stroke="${c1}" stroke-width="2"/>
+          <line x1="120" y1="45" x2="430" y2="230" stroke="${c3}" stroke-width="2"/>
+          <circle cx="275" cy="138" r="8" fill="${c4}"/>
+          <circle cx="275" cy="45" r="6" fill="${c3}"/>
+          <circle cx="275" cy="230" r="6" fill="${c3}"/>
+          <text x="275" y="258" text-anchor="middle" fill="${c4}" font-family="Geist Mono, monospace" font-size="11" font-weight="700">Perpotongan garis wajib membentuk Simpul Terhubung (Planar)</text>
+        `;
+      } else {
+        inner = `
+          <rect x="45" y="45" width="230" height="185" fill="${c2}" fill-opacity="0.14" stroke="${c2}" stroke-width="2"/>
+          <rect x="275" y="45" width="240" height="185" fill="${c1}" fill-opacity="0.14" stroke="${c1}" stroke-width="2"/>
+          <line x1="275" y1="45" x2="275" y2="230" stroke="${c3}" stroke-width="4"/>
+          <circle cx="275" cy="45" r="6" fill="${c3}"/>
+          <circle cx="275" cy="230" r="6" fill="${c3}"/>
+          <text x="160" y="130" text-anchor="middle" fill="${c2}" font-family="Geist Mono, monospace" font-size="13" font-weight="700">FACE #1 (Kiri)</text>
+          <text x="395" y="130" text-anchor="middle" fill="${c1}" font-family="Geist Mono, monospace" font-size="13" font-weight="700">FACE #2 (Kanan)</text>
+          <text x="280" y="258" text-anchor="middle" fill="${c3}" font-family="Geist Mono, monospace" font-size="11" font-weight="700">Edge tahu Face Kiri &amp; Kanan; seluruh area tertutup rapat</text>
+        `;
+      }
+      svg.innerHTML = inner;
+    }
+
+    function selectS57Object(key) {
+      appState.s57Object = key;
+      const obj = S57_OBJECTS[key] || S57_OBJECTS.DEPARE;
+      const box = document.getElementById(`s57-obj-detail`);
+      if (box) {
+        box.innerHTML = `
+          <div class="figure-label">${obj.type}</div>
+          <div class="figure-value" style="font-size:1.35rem;">${obj.code}</div>
+          <div style="margin-top:0.5rem; font-size:0.88rem;">
+            <div><strong>Atribut Utama:</strong> <span class="mono">${obj.attrs}</span></div>
+            <div style="margin-top:0.35rem;"><strong>Objek Spasial:</strong> ${obj.spatial}</div>
+            <div style="margin-top:0.35rem; color:var(--on-surface-variant);">${obj.note}</div>
+          </div>`;
+      }
+      persistState();
+    }
+
+    /* =========================================================================
+       7. INTERACTIVE LAB 4: S-65 ENC CELL DECODER
+    ========================================================================= */
+    const PRODUCER_MAP = {
+      ID: `Pushidrosal (Indonesia)`,
+      MY: `Pusat Hidrografi Nasional (Malaysia)`,
+      SG: `MPA Hydrographic (Singapura)`,
+      MS: `Malacca & Singapore Straits Joint ENC`,
+      GB: `UK Hydrographic Office`
+    };
+    const PURPOSE_MAP = {
+      1: `Overview (Perencanaan Lintas Samudra)`,
+      2: `General (Navigasi Lepas Pantai)`,
+      3: `Coastal (Pelayaran Pantai / ALKI)`,
+      4: `Approach (Pendekatan Pelabuhan / Selat)`,
+      5: `Harbour (Area Pelabuhan)`,
+      6: `Berthing (Dermaga & Manuver Sandar)`
+    };
+
+    function loadCellPreset(code) {
+      const pEl = document.getElementById(`enc-producer`);
+      const uEl = document.getElementById(`enc-purpose`);
+      const nEl = document.getElementById(`enc-unique`);
+      if (pEl) pEl.value = code.slice(0, 2);
+      if (uEl) uEl.value = code.slice(2, 3);
+      if (nEl) nEl.value = code.slice(3, 8);
+      updateCellDecoder();
+    }
+
+    function updateCellDecoder() {
+      const pEl = document.getElementById(`enc-producer`);
+      const uEl = document.getElementById(`enc-purpose`);
+      const nEl = document.getElementById(`enc-unique`);
+      const prod = pEl ? pEl.value : `ID`;
+      const purp = uEl ? uEl.value : `3`;
+      const uniq = (nEl ? nEl.value : `00069`).toUpperCase().replace(/[^A-Z0-9]/g, `0`).padEnd(5, `0`).slice(0, 5);
+
+      appState.s65Producer = prod;
+      appState.s65Purpose = purp;
+      appState.s65Unique = uniq;
+
+      const out = document.getElementById(`enc-cell-output`);
+      if (out) {
+        out.innerHTML = `
+          <div class="cell-segment">
+            <div class="figure-label">Nama Berkas Sel</div>
+            <div class="cell-code">${prod}${purp}${uniq}.000</div>
+            <div style="font-size:0.8rem; color:var(--on-surface-variant);">Maks. 5 MB (ISO/IEC 8211)</div>
+          </div>
+          <div class="cell-segment">
+            <div class="figure-label">CC &mdash; Kode Produsen</div>
+            <div class="cell-code">${prod}</div>
+            <div style="font-size:0.8rem;">${PRODUCER_MAP[prod] || prod}</div>
+          </div>
+          <div class="cell-segment">
+            <div class="figure-label">P &mdash; Tujuan Navigasi</div>
+            <div class="cell-code">${purp}</div>
+            <div style="font-size:0.8rem;">${PURPOSE_MAP[purp]}</div>
+          </div>
+          <div class="cell-segment">
+            <div class="figure-label">XXXXX &mdash; ID Unik</div>
+            <div class="cell-code">${uniq}</div>
+            <div style="font-size:0.8rem;">Identitas geografis sel di skema regional</div>
+          </div>`;
+      }
+      persistState();
+    }
+
+    /* =========================================================================
+       8. INTERACTIVE LAB 5: S-100 DYNAMIC DEPTH SIMULATOR
+    ========================================================================= */
+    function toggleS100Layer(layer) {
+      appState.s100Layers[layer] = !appState.s100Layers[layer];
+      const btn = document.getElementById(`layer-${layer}`);
+      if (btn) btn.classList.toggle(`active-toggle`, appState.s100Layers[layer]);
+      renderS100Simulator();
+      persistState();
+    }
+
+    function syncTideSlider(val) {
+      const num = document.getElementById(`s100-tide-num`);
+      if (num) num.value = val;
+      appState.s100Tide = Number(val);
+      renderS100Simulator();
+      persistState();
+    }
+
+    function syncTideNumber(val) {
+      const v = Math.max(-0.5, Math.min(2.5, Number(val) || 0));
+      const slider = document.getElementById(`s100-tide-slider`);
+      if (slider) slider.value = v;
+      appState.s100Tide = v;
+      renderS100Simulator();
+      persistState();
+    }
+
+    function syncDraftSlider(val) {
+      const num = document.getElementById(`s100-draft-num`);
+      if (num) num.value = val;
+      appState.s100Draft = Number(val);
+      renderS100Simulator();
+      persistState();
+    }
+
+    function syncDraftNumber(val) {
+      const v = Math.max(6.0, Math.min(15.0, Number(val) || 11.5));
+      const slider = document.getElementById(`s100-draft-slider`);
+      if (slider) slider.value = v;
+      appState.s100Draft = v;
+      renderS100Simulator();
+      persistState();
+    }
+
+    function updateS100Current(val) {
+      appState.s100Current = Number(val);
+      renderS100Simulator();
+      persistState();
+    }
+
+    function renderS100Simulator() {
+      const tide = appState.s100Tide;
+      const draft = appState.s100Draft;
+      const cur = appState.s100Current;
+      const layers = appState.s100Layers;
+
+      const tideValEl = document.getElementById(`s100-tide-val`);
+      const draftValEl = document.getElementById(`s100-draft-val`);
+      const curValEl = document.getElementById(`s100-current-val`);
+      if (tideValEl) tideValEl.textContent = `${tide >= 0 ? `+` : ``}${tide.toFixed(1)} m`;
+      if (draftValEl) draftValEl.textContent = `${draft.toFixed(1)} m`;
+      if (curValEl) curValEl.textContent = `${cur.toFixed(1)} kn`;
+
+      // Base Chart Datum depth = 12.0 m (S-57 static), S-102 high-res grid detects shoal at 11.8 m
+      const staticDepth = 12.0;
+      const seabedDepth = layers.s102 ? 11.8 : staticDepth;
+      const waterBoost = layers.s104 ? tide : 0;
+      const dynamicDepth = seabedDepth + waterBoost;
+      const ukc = dynamicDepth - draft;
+
+      const outS57 = document.getElementById(`out-s57-depth`);
+      const outUkc = document.getElementById(`out-s100-ukc`);
+      const outStatus = document.getElementById(`out-s100-status`);
+      if (outS57) outS57.textContent = `${staticDepth.toFixed(1)} m`;
+      if (outUkc) {
+        outUkc.textContent = `${ukc >= 0 ? `+` : ``}${ukc.toFixed(1)} m`;
+        outUkc.style.color = ukc < 0.8 ? `var(--error)` : `var(--positive)`;
+      }
+      if (outStatus) {
+        outStatus.textContent = ukc <= 0 ? `KANDAS! UKC Negatif` : ukc < 0.8 ? `Waspada UKC Tipis (< 0.8 m)` : `Aman melintas`;
+      }
+
+      const svg = document.getElementById(`s100-svg`);
+      if (!svg) return;
+      const cs = getComputedStyle(document.documentElement);
+      const c1 = cs.getPropertyValue(`--data-1`).trim();
+      const c2 = cs.getPropertyValue(`--data-2`).trim();
+      const c3 = cs.getPropertyValue(`--data-3`).trim();
+      const c4 = cs.getPropertyValue(`--data-4`).trim();
+
+      const datumY = 95;
+      const waterY = datumY - (waterBoost * 16);
+      const scalePx = 11;
+      const keelY = waterY + (draft * scalePx);
+      const seabedY = datumY + (seabedDepth * scalePx);
+
+      const gridPath = layers.s102
+        ? `<path d="M 20 ${seabedY+8} Q 140 ${seabedY-6} 240 ${seabedY} T 380 ${seabedY-4} T 580 ${seabedY+6} L 580 290 L 20 290 Z" fill="${c2}" fill-opacity="0.24" stroke="${c2}" stroke-width="2"/>`
+        : `<line x1="20" y1="${datumY + staticDepth * scalePx}" x2="580" y2="${datumY + staticDepth * scalePx}" stroke="${c1}" stroke-width="2" stroke-dasharray="6 4"/>`;
+
+      const currentArrows = layers.s111 && cur > 0 ? `
+        <g stroke="${c3}" stroke-width="2" fill="none">
+          <path d="M 60 ${waterY+28} L ${60 + cur*18} ${waterY+28}"/>
+          <path d="M 410 ${waterY+42} L ${410 + cur*18} ${waterY+42}"/>
+          <text x="60" y="${waterY+20}" fill="${c3}" stroke="none" font-family="Geist Mono, monospace" font-size="11">S-111 Arus: ${cur.toFixed(1)} kn</text>
+        </g>` : ``;
+
+      const ukcColor = ukc < 0.8 ? c4 : c3;
+
+      svg.innerHTML = `
+        <!-- Water column -->
+        <rect x="20" y="${waterY}" width="560" height="${290 - waterY}" fill="${c1}" fill-opacity="0.14"/>
+        <!-- Chart Datum Reference Line -->
+        <line x1="20" y1="${datumY}" x2="580" y2="${datumY}" stroke="${c1}" stroke-width="1" stroke-dasharray="4 4"/>
+        <text x="26" y="${datumY - 5}" fill="${c1}" font-family="Geist Mono, monospace" font-size="10">Chart Datum (S-57 Statis = 12.0 m)</text>
+
+        <!-- Dynamic Water Surface (S-104) -->
+        <line x1="20" y1="${waterY}" x2="580" y2="${waterY}" stroke="${c1}" stroke-width="2.5"/>
+        <text x="572" y="${waterY - 6}" text-anchor="end" fill="${c1}" font-family="Geist Mono, monospace" font-size="11" font-weight="700">Muka Air S-104 (${waterBoost >= 0 ? `+` : ``}${waterBoost.toFixed(1)} m)</text>
+
+        <!-- Seabed -->
+        ${gridPath}
+
+        <!-- Vessel Hull -->
+        <polygon points="180,${waterY - 18} 410,${waterY - 18} 390,${keelY} 198,${keelY}" fill="${c1}" stroke="${c1}" stroke-width="1.5"/>
+        <rect x="210" y="${waterY - 34}" width="45" height="16" fill="${c2}"/>
+        <text x="295" y="${waterY + 12}" text-anchor="middle" fill="var(--on-error)" font-family="Geist Mono, monospace" font-size="11" font-weight="700">Sarat Kapal: ${draft.toFixed(1)} m</text>
+
+        <!-- UKC Indicator -->
+        <line x1="300" y1="${keelY}" x2="300" y2="${seabedY}" stroke="${ukcColor}" stroke-width="3"/>
+        <text x="312" y="${(keelY + seabedY)/2 + 4}" fill="${ukcColor}" font-family="Geist Mono, monospace" font-size="11" font-weight="700">UKC: ${ukc.toFixed(1)} m</text>
+
+        ${currentArrows}
+        <text x="26" y="280" fill="${c2}" font-family="Geist Mono, monospace" font-size="11" font-weight="700">${layers.s102 ? `S-102 High-Res Bathymetry Grid: 11.8 m` : `Kontur S-57 Statis: 12.0 m`}</text>
+      `;
+    }
+
+    /* =========================================================================
+       9. LATIHAN PEMAHAMAN (EVALUASI)
+    ========================================================================= */
+    const QUIZ_DATA = [
+      {
+        id: `q1`,
+        q: `1. Mengapa ENC S-57 disebut basis data dan bukan sekadar gambar peta raster?`,
+        opts: [
+          `Karena ENC menyimpan setiap objek (seperti suar & kedalaman) dengan atribut deskriptif sehingga ECDIS bisa menjalankan alarm otomatis.`,
+          `Karena ENC memakai ukuran kertas maksimum A0 sesuai standar INT 2.`,
+          `Karena ENC dapat langsung dicetak ulang tanpa kalibrasi.`
+        ],
+        ans: 0
+      },
+      {
+        id: `q2`,
+        q: `2. Mengapa S-52 mendefinisikan warna dengan sistem koordinat CIE (x, y, L) dan bukan RGB?`,
+        opts: [
+          `Karena RGB terlalu terang di siang hari.`,
+          `Karena RGB bergantung pada perangkat keras monitor, sedangkan CIE menyatakan warna konsisten secara visual di layar terkalibrasi (Annex C).`,
+          `Karena CIE hanya memiliki 1 palet warna universal.`
+        ],
+        ans: 1
+      },
+      {
+        id: `q3`,
+        q: `3. Tingkat topologi vektor apakah yang digunakan dalam Spesifikasi Produk ENC S-57 agar garis pantai tidak digambar ganda?`,
+        opts: [
+          `Cartographic Spaghetti (Level 1)`,
+          `Chain-Node (Level 2)`,
+          `Full Topology (Level 4)`
+        ],
+        ans: 1
+      },
+      {
+        id: `q4`,
+        q: `4. Kapal dengan sarat 9 m memasang Safety Contour 10 m pada ECDIS. Bagaimana S-52 mewarnai kedalaman 5 m dan 40 m?`,
+        opts: [
+          `5 m berwarna putih (DEPDW) dan 40 m berwarna biru dangkal (DEPMS).`,
+          `5 m berwarna biru dangkal (DEPMS) karena < 10 m; 40 m berwarna terang/putih (DEPDW) karena > kontur aman.`,
+          `Keduanya berwarna sama persis seperti peta kertas S-4.`
+        ],
+        ans: 1
+      }
+    ];
+
+    function renderQuiz() {
+      const host = document.getElementById(`quiz-container`);
+      if (!host) return;
+      let score = 0;
+
+      host.innerHTML = QUIZ_DATA.map(item => {
+        const chosen = appState.quizAnswers[item.id];
+        if (chosen === item.ans) score += 1;
+
+        const optsHtml = item.opts.map((opt, idx) => {
+          let cls = `quiz-opt`;
+          if (chosen !== undefined) {
+            if (idx === item.ans) cls += ` correct`;
+            else if (idx === chosen) cls += ` wrong`;
+          }
+          return `<button type="button" class="${cls}" onclick="answerQuiz('${item.id}', ${idx})">${opt}</button>`;
+        }).join(``);
+
+        return `
+          <div class="quiz-card">
+            <div style="font-weight:600; font-size:0.95rem;">${item.q}</div>
+            <div style="display:flex; flex-direction:column; gap:0.4rem;">${optsHtml}</div>
+          </div>`;
+      }).join(``);
+
+      const scoreMeta = document.getElementById(`quiz-score-meta`);
+      if (scoreMeta) scoreMeta.textContent = `SKOR: ${score} / ${QUIZ_DATA.length}`;
+    }
+
+    function answerQuiz(qId, optIdx) {
+      appState.quizAnswers[qId] = optIdx;
+      renderQuiz();
+      persistState();
+    }
+
+    /* =========================================================================
+       10. INITIALIZATION
+    ========================================================================= */
+    function applyRestoredState(saved) {
+      if (!saved || typeof saved !== `object`) return;
+      if (saved.activeSlideByPart) Object.assign(appState.activeSlideByPart, saved.activeSlideByPart);
+      if (Array.isArray(saved.completedSlides)) appState.completedSlides = saved.completedSlides;
+      if (saved.s23Sheet) appState.s23Sheet = saved.s23Sheet;
+      if (saved.s23SelectedId) appState.s23SelectedId = saved.s23SelectedId;
+      if (saved.s52Palette) appState.s52Palette = saved.s52Palette;
+      if (typeof saved.s52SafetyContour === `number`) appState.s52SafetyContour = saved.s52SafetyContour;
+      if (saved.s52SymbolStyle) appState.s52SymbolStyle = saved.s52SymbolStyle;
+      if (typeof saved.s52TSS === `boolean`) appState.s52TSS = saved.s52TSS;
+      if (typeof saved.s57Topology === `number`) appState.s57Topology = saved.s57Topology;
+      if (saved.s57Object) appState.s57Object = saved.s57Object;
+      if (saved.s65Producer) appState.s65Producer = saved.s65Producer;
+      if (saved.s65Purpose) appState.s65Purpose = saved.s65Purpose;
+      if (saved.s65Unique) appState.s65Unique = saved.s65Unique;
+      if (saved.s100Layers) Object.assign(appState.s100Layers, saved.s100Layers);
+      if (typeof saved.s100Tide === `number`) appState.s100Tide = saved.s100Tide;
+      if (typeof saved.s100Draft === `number`) appState.s100Draft = saved.s100Draft;
+      if (typeof saved.s100Current === `number`) appState.s100Current = saved.s100Current;
+      if (saved.quizAnswers) appState.quizAnswers = saved.quizAnswers;
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          applyRestoredState(saved);
+        } catch (e) {}
+      }
+
+      [1, 2, 3, 4, 5].forEach(p => renderSlideDeck(p));
+      updateProgressUI();
+
+      // Sync UI controls to state
+      const scS = document.getElementById(`s52-sc-slider`);
+      const scN = document.getElementById(`s52-sc-num`);
+      if (scS) scS.value = appState.s52SafetyContour;
+      if (scN) scN.value = appState.s52SafetyContour;
+      setS52Palette(appState.s52Palette);
+      setS52SymbolStyle(appState.s52SymbolStyle);
+      const tssBtn = document.getElementById(`btn-tss-toggle`);
+      if (tssBtn) {
+        tssBtn.classList.toggle(`active-toggle`, appState.s52TSS);
+        tssBtn.textContent = appState.s52TSS ? `TSS ALKI: AKTIF` : `TSS ALKI: NONAKTIF`;
+      }
+
+      setS57Topology(appState.s57Topology);
+      const objSel = document.getElementById(`s57-obj-select`);
+      if (objSel) objSel.value = appState.s57Object;
+      selectS57Object(appState.s57Object);
+
+      const pEl = document.getElementById(`enc-producer`);
+      const uEl = document.getElementById(`enc-purpose`);
+      const nEl = document.getElementById(`enc-unique`);
+      if (pEl) pEl.value = appState.s65Producer;
+      if (uEl) uEl.value = appState.s65Purpose;
+      if (nEl) nEl.value = appState.s65Unique;
+      updateCellDecoder();
+
+      const tS = document.getElementById(`s100-tide-slider`);
+      const tN = document.getElementById(`s100-tide-num`);
+      const dS = document.getElementById(`s100-draft-slider`);
+      const dN = document.getElementById(`s100-draft-num`);
+      const cS = document.getElementById(`s100-current-slider`);
+      if (tS) tS.value = appState.s100Tide;
+      if (tN) tN.value = appState.s100Tide;
+      if (dS) dS.value = appState.s100Draft;
+      if (dN) dN.value = appState.s100Draft;
+      if (cS) cS.value = appState.s100Current;
+      [`s102`, `s104`, `s111`].forEach(l => {
+        const lBtn = document.getElementById(`layer-${l}`);
+        if (lBtn) lBtn.classList.toggle(`active-toggle`, !!appState.s100Layers[l]);
+      });
+      renderS100Simulator();
+
+      const b3 = document.getElementById(`btn-sheet-3`);
+      const b1 = document.getElementById(`btn-sheet-1`);
+      if (b3) b3.classList.toggle(`active-toggle`, appState.s23Sheet === `sheet3`);
+      if (b1) b1.classList.toggle(`active-toggle`, appState.s23Sheet === `sheet1`);
+      initS23Map();
+      renderQuiz();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
